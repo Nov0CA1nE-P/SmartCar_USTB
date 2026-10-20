@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-20",
+  "timezone": "Asia/Shanghai",
+  "scope": "Independent sharing-copy verification only; no board connections or deployment",
+  "byte_preservation": {
+    "copied_files": 143,
+    "firmware_files": 130,
+    "local_copy_hashes": "PASS",
+    "vm_extracted_copy_hashes": "PASS"
+  },
+  "original_working_project": {
+    "protected_files": 149,
+    "content_changes": [],
+    "git_status_unchanged": true,
+    "git_remote_unchanged": true
+  },
+  "offline_tests": {
+    "command": "bash scripts/test-offline.sh",
+    "result": "PASS",
+    "sanitizers": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "button_expiration_stop_race_cases": 1000,
+    "production_image_control": "PASS",
+    "thread_sanitizer": "SKIPPED: existing VM lacks libtsan_preinit.o"
+  },
+  "cross_compile": {
+    "command": "bash scripts/build-only.sh",
+    "result": "PASS",
+    "binary_sha256": "e6006de03fc253c4d1ae0b790bd7e3811c75b842dca189a733270ce9def3854e",
+    "artifact_deployed": false,
+    "warning": "Pre-existing unused Pid_CalcIncremental missing-return warning retained"
+  },
+  "syntax_checks": {
+    "official_server": "PASS: node --check",
+    "official_browser_inline_script": "PASS: node --check",
+    "original_windows_powershell_scripts": "PASS: Windows PowerShell 5.1 parser only; scripts not executed",
+    "new_shell_wrappers": "PASS: bash -n"
+  },
+  "log_sha256": {
+    "offline_tests": "4c16bb2e6c6b0ebc49423d685a62ed1d2882558c3738e16ba3404ab883feb035",
+    "cross_compile": "04eeeeb3fc8489635806118f68ae4d37730e516032ff352fb697f63f9f432bec"
+  },
+  "hardware_test": "Not performed in this sharing task; historical baseline evidence is documented separately"
+}

@@ -1,0 +1,871 @@
+{
+  "date": "2026-10-20",
+  "timezone": "Asia/Shanghai",
+  "description": "Byte-identical import of organizer-based start-button release for team collaboration; no deployment performed",
+  "firmware_files": 130,
+  "deployed_reference_binary": {
+    "filename": "project-official-button-20261020",
+    "sha256": "cc0f5bbc7bb4ad36bd154fa14faa5ba6a0acd7cb6f88c879bf9133f7854e5347",
+    "included_in_repository": false
+  },
+  "copied_files": [
+    {
+      "path": "firmware/.gitignore",
+      "source_relative_path": "tools/official-upper/original/car-source/.gitignore",
+      "bytes": 27,
+      "sha256": "1a944f64ea7df45fdfd792fd7fa3bb82718b4444e899c6d0ddf7ede9b1e83412"
+    },
+    {
+      "path": "firmware/.vscode/launch.json",
+      "source_relative_path": "tools/official-upper/original/car-source/.vscode/launch.json",
+      "bytes": 801,
+      "sha256": "0fbf5bbb3360c2d6a6aba01f3b5bc308a8575e2b1b6f0a75f6427026dcfb9a1f"
+    },
+    {
+      "path": "firmware/.vscode/settings.json",
+      "source_relative_path": "tools/official-upper/original/car-source/.vscode/settings.json",
+      "bytes": 2079,
+      "sha256": "c27ad3258bc162890d89969c1f3c8462d3fd168d3e28d2e7267eb3c1ac2476db"
+    },
+    {
+      "path": "firmware/.vscode/tasks.json",
+      "source_relative_path": "tools/official-upper/original/car-source/.vscode/tasks.json",
+      "bytes": 640,
+      "sha256": "0494b5db5ede53bb71ef6f086198d1e89b1738f7e04ca8564712e945005dd30d"
+    },
+    {
+      "path": "firmware/app/inc/control.h",
+      "source_relative_path": "tools/official-upper/original/car-source/app/inc/control.h",
+      "bytes": 1871,
+      "sha256": "539b4dcd7c82165d3d76f3e982b908f365424de4b9b37ccaf4ace764d7de7424"
+    },
+    {
+      "path": "firmware/app/inc/image.h",
+      "source_relative_path": "tools/official-upper/original/car-source/app/inc/image.h",
+      "bytes": 1458,
+      "sha256": "72ce1660b242b84ae637592b2559a34dc0e5ae1682619884eb1f2b117e75f79d"
+    },
+    {
+      "path": "firmware/app/inc/init.h",
+      "source_relative_path": "tools/official-upper/original/car-source/app/inc/init.h",
+      "bytes": 189,
+      "sha256": "81ecd9059cb5dcc4f9f799fb5ef8288718fe85ab88affe02ee516761dd287200"
+    },
+    {
+      "path": "firmware/app/inc/start_button.h",
+      "source_relative_path": "tools/official-upper/original/car-source/app/inc/start_button.h",
+      "bytes": 4141,
+      "sha256": "370869d779e4524447b47b2010b18ba6a2b00b8b81dc7270e1b4508ed816f63c"
+    },
+    {
+      "path": "firmware/app/src/control.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/app/src/control.cpp",
+      "bytes": 10101,
+      "sha256": "e15b44ccf342e8e12eadd46a4c1f1c1c971ffe0148259b8d21daf6cd9f13a387"
+    },
+    {
+      "path": "firmware/app/src/image.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/app/src/image.cpp",
+      "bytes": 15040,
+      "sha256": "86d2b4a2c382c3404d58ad8dce4ba123885cf0c9cdecab31846872f85d02b6d7"
+    },
+    {
+      "path": "firmware/app/src/init.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/app/src/init.cpp",
+      "bytes": 1696,
+      "sha256": "695050df8bfc4948745cd207bc18dcffde15d28c39d86b0d264a7fc67c3b673b"
+    },
+    {
+      "path": "firmware/app/src/main.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/app/src/main.cpp",
+      "bytes": 7871,
+      "sha256": "c4ea6b5478f7bc069a589637ea922b2a525021df6ffdf942baf9e54562142b12"
+    },
+    {
+      "path": "firmware/build.sh",
+      "source_relative_path": "tools/official-upper/original/car-source/build.sh",
+      "bytes": 3324,
+      "sha256": "d1f17fcc639215f037cba3f804c64e96d14526d39e60f13bb5eb74119daae294"
+    },
+    {
+      "path": "firmware/CMakeLists.txt",
+      "source_relative_path": "tools/official-upper/original/car-source/CMakeLists.txt",
+      "bytes": 1708,
+      "sha256": "c6414b564e0a53db835fac0995f98c03991d3f8ddd00406671083880bfffa8cf"
+    },
+    {
+      "path": "firmware/cross.cmake",
+      "source_relative_path": "tools/official-upper/original/car-source/cross.cmake",
+      "bytes": 809,
+      "sha256": "d6eeffd53c8f7e402734ada6f8da3071d59fb3199ad82173d37008d8263d2113"
+    },
+    {
+      "path": "firmware/driver/inc/board_config.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/board_config.h",
+      "bytes": 2716,
+      "sha256": "84ce20a8bd633bd9bfcadf421513c810b5b632dc0650bcf30a8a53697fd22ca9"
+    },
+    {
+      "path": "firmware/driver/inc/camera_driver.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/camera_driver.h",
+      "bytes": 217,
+      "sha256": "aef0429bcad180fbf95b67bce92758b2c1c5059ce847a7ab1af16e642be53192"
+    },
+    {
+      "path": "firmware/driver/inc/encoder.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/encoder.h",
+      "bytes": 661,
+      "sha256": "62ad2df97cf35ccf1eb77421b54622d7a875fba715635b49676009ca1cefe3c8"
+    },
+    {
+      "path": "firmware/driver/inc/encoder_driver.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/encoder_driver.h",
+      "bytes": 225,
+      "sha256": "3722f7512c540cc3938b0c0edea70094c00c35a12101fcd27a2af5ffad57dd68"
+    },
+    {
+      "path": "firmware/driver/inc/gpio.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/gpio.h",
+      "bytes": 483,
+      "sha256": "bfebc086aa80399d3bf53e3ba5c4a5ef46a15a0d131bf975a5b09d3a6442c513"
+    },
+    {
+      "path": "firmware/driver/inc/lq_ncnn.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/lq_ncnn.h",
+      "bytes": 1194,
+      "sha256": "c81f1d994de38f95999de4317de22e6ea281359fe3372e4b8a83c93154ea22a8"
+    },
+    {
+      "path": "firmware/driver/inc/motor_driver.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/motor_driver.h",
+      "bytes": 190,
+      "sha256": "d80932d4e1f882370eae4f02925ae373dc8a3c4010b2dd78ee94bb67b5ad6726"
+    },
+    {
+      "path": "firmware/driver/inc/periodic_timer.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/periodic_timer.h",
+      "bytes": 297,
+      "sha256": "203707988c405b916e85019886753480a2973c63a793b6e8190046a89a9e253e"
+    },
+    {
+      "path": "firmware/driver/inc/protocol.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/protocol.h",
+      "bytes": 988,
+      "sha256": "77cdca53ffde1e6a492be836c4f0dc807925d39e16ef51b23241fff7c3168fc3"
+    },
+    {
+      "path": "firmware/driver/inc/pwm_controller.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/pwm_controller.h",
+      "bytes": 846,
+      "sha256": "b71d046c4720565320909b14d4aaba8bb5871327bc56f861dba89e42fa80db43"
+    },
+    {
+      "path": "firmware/driver/inc/register.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/register.h",
+      "bytes": 337,
+      "sha256": "61a39d422939f7175301535047f38f624fda567168b92295a594c41aac8cb814"
+    },
+    {
+      "path": "firmware/driver/inc/servo_driver.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/servo_driver.h",
+      "bytes": 160,
+      "sha256": "515e94b69136e2ae6a14d5170c6d2218b9887c1cca4b1938f8238827d480be3a"
+    },
+    {
+      "path": "firmware/driver/inc/vehicle_comm.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/vehicle_comm.h",
+      "bytes": 595,
+      "sha256": "65fb721135138bd060280e86973b4fd6d5d9df412012e282a8736d6a4a32ed3a"
+    },
+    {
+      "path": "firmware/driver/inc/voltage_driver.h",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/inc/voltage_driver.h",
+      "bytes": 243,
+      "sha256": "409f1403e23bb54c592a534864c4014e5c7b25a0261c809961971ef8e307b730"
+    },
+    {
+      "path": "firmware/driver/src/camera_driver.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/camera_driver.cpp",
+      "bytes": 1064,
+      "sha256": "8da76ae892eb2414fa7281b27868641824f2566ea498c3ab44cff3985b328453"
+    },
+    {
+      "path": "firmware/driver/src/encoder.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/encoder.cpp",
+      "bytes": 2379,
+      "sha256": "5ffe7e6609bd1999469a0beeffeb39a2163619ba6e92fbeb91b44da31d7995f3"
+    },
+    {
+      "path": "firmware/driver/src/encoder_driver.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/encoder_driver.cpp",
+      "bytes": 1254,
+      "sha256": "0d5ea66b41c16e043ecd2848ce42b7bc94ad5bc5f681ae859e8634997828306e"
+    },
+    {
+      "path": "firmware/driver/src/gpio.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/gpio.cpp",
+      "bytes": 2759,
+      "sha256": "2a361f002294066bde18ccffb77c796942cf0f079420dc45c5d5b2e1ec0f5b90"
+    },
+    {
+      "path": "firmware/driver/src/lq_ncnn.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/lq_ncnn.cpp",
+      "bytes": 13204,
+      "sha256": "28e39c08cacbfa6477182243ce97aed6fa96ff22426a377a30fce34a50b4db67"
+    },
+    {
+      "path": "firmware/driver/src/motor_driver.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/motor_driver.cpp",
+      "bytes": 1805,
+      "sha256": "66ed726187b8cfa58c8ae15392e5085e896277b37c0cd964a12e997719469193"
+    },
+    {
+      "path": "firmware/driver/src/periodic_timer.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/periodic_timer.cpp",
+      "bytes": 483,
+      "sha256": "9502806ed6fb1ae38c26bf6e5b5037d14bb09bff3edd4b28567853fa87df023a"
+    },
+    {
+      "path": "firmware/driver/src/protocol.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/protocol.cpp",
+      "bytes": 3428,
+      "sha256": "487cab09726a12ea5ac675c29f4757ff97b70a5cf8b6d0a09fb549866558f60f"
+    },
+    {
+      "path": "firmware/driver/src/pwm_controller.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/pwm_controller.cpp",
+      "bytes": 3474,
+      "sha256": "87bdc7a2621496a7d5e7c1e66f07edccca458601fc7b8dab60b1ce5fcd64d45d"
+    },
+    {
+      "path": "firmware/driver/src/register.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/register.cpp",
+      "bytes": 873,
+      "sha256": "8db795a328b5ed1b7dd845280117216a0762f48d07aaf644f87ab6d7cc9ca33d"
+    },
+    {
+      "path": "firmware/driver/src/servo_driver.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/servo_driver.cpp",
+      "bytes": 607,
+      "sha256": "30e4f65b678b19f7fc554894d83e75f0f04d157ce9e1b844a273604a44998ec1"
+    },
+    {
+      "path": "firmware/driver/src/vehicle_comm.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/vehicle_comm.cpp",
+      "bytes": 6987,
+      "sha256": "49a940c56fecf681bb670e1d8e9b48c4ae59ad2be5aa41f6a55b3525f21ef8bc"
+    },
+    {
+      "path": "firmware/driver/src/voltage_driver.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/driver/src/voltage_driver.cpp",
+      "bytes": 613,
+      "sha256": "9642e62aef91bbc87ed4153c1553e94471c6972aa0a741f88633c79adc630b1d"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_fifo.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_fifo.cpp",
+      "bytes": 29646,
+      "sha256": "b47b48a9c7ce14433bf4a5d17e4439af4a64f9c9e3e37abfea241c3193a3d05b"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_fifo.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_fifo.h",
+      "bytes": 6430,
+      "sha256": "76bfdd1fa3fe007099b981235ac7e1e6650a993ffde3721aae1239b7beea8be9"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_font.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_font.cpp",
+      "bytes": 217948,
+      "sha256": "a0d74948b36baedfa464a2127f64e30a3840b5f6d3e6dcb2b32af1fa77a99fb1"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_font.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_font.h",
+      "bytes": 3551,
+      "sha256": "50d68ce6e94f14edf4b583bbe5ee58b420aa9cd6844f46bacbcb9f31a7f3b2e6"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_function.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_function.cpp",
+      "bytes": 35553,
+      "sha256": "8da7e39c07d71c7013b59b99db53131d659cf45566006fd1b78742d797b5d6ab"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_function.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_function.h",
+      "bytes": 5649,
+      "sha256": "0eda51442b1e34c0a727d797b8f87b546e21ac4c44e152f12106ac54144d0315"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_headfile.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_headfile.h",
+      "bytes": 5727,
+      "sha256": "4d921e5656fcb234256d92cf9559497646426d4a876b06ab8731c5fbdca93713"
+    },
+    {
+      "path": "firmware/ZF/zf_common/zf_common_typedef.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common/zf_common_typedef.h",
+      "bytes": 4313,
+      "sha256": "246063ae293daa5da7ba84bdbdde82e8d4ccf68f714998757f2bb0d5b9158249"
+    },
+    {
+      "path": "firmware/ZF/zf_common_typedef.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_common_typedef.h",
+      "bytes": 4072,
+      "sha256": "0783c0b52ec11a5f7724ebdbead56a567c91e22be851947c94eeb7605e0453f5"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/darknet2ncnn",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/darknet2ncnn",
+      "bytes": 97392,
+      "sha256": "ce2563c5551f0546f48e85981c0ac9c6c3f6c82308d07f114a01ec86d90ec455"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/mxnet2ncnn",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/mxnet2ncnn",
+      "bytes": 94056,
+      "sha256": "08f93678feb717f706c1158e5281bc0d9a5238b90b927caa516e30c1a0d94639"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2int8",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2int8",
+      "bytes": 148184,
+      "sha256": "628dfff96746bd02a37829caeb3cbd066c6669d608c9d3881e4b6d8c3b5e1bc4"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2mem",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2mem",
+      "bytes": 40344,
+      "sha256": "f0b90be9c76a47fc83cc59ae00438d9957c3aa71dac53ca31e43958b819f869b"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2table",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/ncnn2table",
+      "bytes": 265192,
+      "sha256": "708408a0b0f81f9558f7d28e9fc278a4ef5c0ca4895035f0ca703ed547a3a109"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/ncnnmerge",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/ncnnmerge",
+      "bytes": 21744,
+      "sha256": "c57af51c1a1a30fb2a695ceb1447c6521dc163f9fa5b72b96fd0bdc3caa660c6"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/bin/ncnnoptimize",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/bin/ncnnoptimize",
+      "bytes": 148488,
+      "sha256": "d1a6efef2655e7841374f7bb2247c5467101eb5cee9bb87e7543f06ec7752279"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/allocator.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/allocator.h",
+      "bytes": 12518,
+      "sha256": "c4784015619e921bd5a3df3500bd7c7ce1a84aaf2101d8e1e74a55d9b2f03dae"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/benchmark.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/benchmark.h",
+      "bytes": 636,
+      "sha256": "c560cede63698e4d481cb05f4d286e24913bfc6163219c2d68913622284c3a7b"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/blob.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/blob.h",
+      "bytes": 529,
+      "sha256": "f2085566a70f78712687bc1a7849ae1abf7748bcabf901da559153dfb37d32e3"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/command.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/command.h",
+      "bytes": 3620,
+      "sha256": "04264557d5db7ee0a4cec3e986153bbc4f568096088dbfe889c0acd6b0fa9d99"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/cpu.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/cpu.h",
+      "bytes": 5179,
+      "sha256": "dfe00bb7b822cba193ff40fd5f3f96508c5149415fd2ccbac85a021ebd6abb63"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/c_api.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/c_api.h",
+      "bytes": 21655,
+      "sha256": "bf0cf6724d1fc7d1ca0d39babf5a266f2ecf5a863a6b62453bbe0a05fa60b064"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/datareader.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/datareader.h",
+      "bytes": 2737,
+      "sha256": "9a8310b5aa9e1e0359dad1c989e61d116a8d7779a5d089c731b3e4c7a9b73277"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/expression.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/expression.h",
+      "bytes": 562,
+      "sha256": "1bd95aeb894dfdad630b6145fdbd1dae63dd35665ef525f96989d6a5ab666f25"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/gpu.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/gpu.h",
+      "bytes": 25916,
+      "sha256": "e0c8de71cb1945d9110a779a94d2aa8c403cacecf61b42c7ec9d43e88ae0050a"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer.h",
+      "bytes": 5813,
+      "sha256": "45beab115d1c62530161e1ca7c53b350faf53ba83cd62e05a0fedf59485769c9"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_shader_type.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_shader_type.h",
+      "bytes": 331,
+      "sha256": "fa1eeea43940a731555cb3b11153f01444ea829e9f395256d2533a4f504cc4b6"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_shader_type_enum.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_shader_type_enum.h",
+      "bytes": 89,
+      "sha256": "f24b515a2b8bf4d0b0a8fa64265fcf5488e5280e909007df4a887c9a52847152"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_type.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_type.h",
+      "bytes": 311,
+      "sha256": "650a79c82495b1b80cc09432e413a10d7003e97d1b09ec617ff18b49ecb1bf25"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_type_enum.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/layer_type_enum.h",
+      "bytes": 1796,
+      "sha256": "655e74958d3bfea99feca55c572790fc14d60a6d97ec67b04ff12fbe92feab71"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/mat.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/mat.h",
+      "bytes": 68309,
+      "sha256": "7f0a81e8a6e74eca8e190e9c3092c875bc918bf303b7a60faf720afeeaca1bdf"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/modelbin.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/modelbin.h",
+      "bytes": 1593,
+      "sha256": "8fce16432eec7a7e264d23b5fc95e3fe4d83c712be3ffb42050d4940cb07261a"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/ncnn_export.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/ncnn_export.h",
+      "bytes": 959,
+      "sha256": "86f0a3d52863fa9c23ad4b1dda1ce79066cd087ae8981ed905c8e1d2ead87763"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/net.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/net.h",
+      "bytes": 7024,
+      "sha256": "f3ee74bcbe951b3e0a268f04be4b389669b3868694aafc79a37099b4eeb128f9"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/option.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/option.h",
+      "bytes": 4075,
+      "sha256": "e78e473e281dd091baed07277f5a3a57614800881a83ce18130f06e854295555"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/paramdict.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/paramdict.h",
+      "bytes": 1200,
+      "sha256": "f739e62b32c71c0fb6b3adb6dc613a4c61b51738ed1e3722efe22e8129e82414"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/pipeline.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/pipeline.h",
+      "bytes": 2887,
+      "sha256": "98aaca953f532b1219da4abfdb9eed948aea23cf6ce0797e1c38770526ea6478"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/pipelinecache.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/pipelinecache.h",
+      "bytes": 2552,
+      "sha256": "da0f0742ce875e9c44288c17103c11740cfa00b19b1778ac969a7b1bfd39c624"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/platform.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/platform.h",
+      "bytes": 12311,
+      "sha256": "5f689ef065935683247d4624577de1dfd57704c74df0752aee393ee84d76fd87"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplemath.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplemath.h",
+      "bytes": 2589,
+      "sha256": "0d8062d25e6bbbb7103f6babf1c07ab5932e3956914bf5c58229f79034d210fc"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simpleocv.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simpleocv.h",
+      "bytes": 9376,
+      "sha256": "9210bae840a1b39cab3d423668905fed4bcff5acfe975748a084c0bf0d39b37f"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simpleomp.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simpleomp.h",
+      "bytes": 796,
+      "sha256": "797d15b810575c12b730619ec25c7e61a6dcfb919fd1d963bdf0d4474321faa8"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplestl.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplestl.h",
+      "bytes": 11541,
+      "sha256": "ab40598222cfd7c6d58a8c56606810b5465d0fe617b77e1277cd571580704287"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplevk.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/simplevk.h",
+      "bytes": 88771,
+      "sha256": "1f1cfc1eda79d1f9af557f1b2ca8425619e6e2acc74e9d62fa900475025c805e"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/vulkan_header_fix.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/include/ncnn/vulkan_header_fix.h",
+      "bytes": 90832,
+      "sha256": "e9bca5edc7f75d7f7198fb54760b32da88344a0e0ec251a7673304b544865a88"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnn-release.cmake",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnn-release.cmake",
+      "bytes": 796,
+      "sha256": "233104d8f83d748d4eae0a614eb5ab10b797a09f3c1c11d9c3899ad76136073a"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnn.cmake",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnn.cmake",
+      "bytes": 3455,
+      "sha256": "197361c115b13041bb1eb5ed5c143032586d8791599f982ff23d2f3b80a8b3cc"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnnConfig.cmake",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnnConfig.cmake",
+      "bytes": 1603,
+      "sha256": "e1c324882db7d7f73f87994c92f80b3d9152f940339b2e02d0d810f47b16cf8e"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnnConfigVersion.cmake",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/cmake/ncnn/ncnnConfigVersion.cmake",
+      "bytes": 1980,
+      "sha256": "5c8bff81f56aa1235e1ed0ed649cc37b934aa5c7f34bade8c404429e705bc109"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so",
+      "bytes": 3145616,
+      "sha256": "f078ab9d8d436b21fadaaf8c2bfa81939cd8866e6122e77870b37c98fb8e8278"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so.1",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so.1",
+      "bytes": 3145616,
+      "sha256": "f078ab9d8d436b21fadaaf8c2bfa81939cd8866e6122e77870b37c98fb8e8278"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so.1.0.20260219",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/libncnn.so.1.0.20260219",
+      "bytes": 3145616,
+      "sha256": "f078ab9d8d436b21fadaaf8c2bfa81939cd8866e6122e77870b37c98fb8e8278"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/lib/pkgconfig/ncnn.pc",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/lib/pkgconfig/ncnn.pc",
+      "bytes": 308,
+      "sha256": "0cfb6743080ecd59529299de135b06c69637665ad38fb7c3e9054cbfe4993abc"
+    },
+    {
+      "path": "firmware/ZF/zf_components/lqncnn/ncnn_install/liblqncnn.a",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/lqncnn/ncnn_install/liblqncnn.a",
+      "bytes": 34966,
+      "sha256": "fbf92ef5baa7a5ddfa6afbc81f9081d56aa181932175987ead7d06ac7240d0fe"
+    },
+    {
+      "path": "firmware/ZF/zf_components/seekfree_assistant.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/seekfree_assistant.cpp",
+      "bytes": 21638,
+      "sha256": "f7e835198e8e686ae3dfa51cef27d73361e4122ff56a34532a2cd72cbdbcfddc"
+    },
+    {
+      "path": "firmware/ZF/zf_components/seekfree_assistant.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/seekfree_assistant.h",
+      "bytes": 8641,
+      "sha256": "0b22056081c141828760f61970109e4e052e313d20bcafa62ce9d95d9dfb36e1"
+    },
+    {
+      "path": "firmware/ZF/zf_components/seekfree_assistant_interface.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/seekfree_assistant_interface.cpp",
+      "bytes": 4891,
+      "sha256": "76da00ebd0d79735ed8ecfc0295b342ace46a455baf791c4016c3b5b7970fc66"
+    },
+    {
+      "path": "firmware/ZF/zf_components/seekfree_assistant_interface.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_components/seekfree_assistant_interface.h",
+      "bytes": 2782,
+      "sha256": "cd12288a20573c9a33c4e284cd36005cb1a169b0b014ee988438a1ac8524b530"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu660ra.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu660ra.cpp",
+      "bytes": 618,
+      "sha256": "085f3a78599ed8b5aea53abfd88e86432e3aff558f8b529c9c97990cdc66b87b"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu660ra.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu660ra.h",
+      "bytes": 302,
+      "sha256": "6f292c78efa9bf532f5aacbaf5cf275e32b59d7bf5c628dd9103c77d040fe0fb"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu660rb.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu660rb.cpp",
+      "bytes": 618,
+      "sha256": "234fbd42ebe0375ef0fc08bbe218e8580003fdd1ae73bc29635416f61638be6f"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu660rb.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu660rb.h",
+      "bytes": 302,
+      "sha256": "12850d7d2f30b9c47a7d205d8364883f96857e2770be07e032d8461075fd8993"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu963ra.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu963ra.cpp",
+      "bytes": 876,
+      "sha256": "fc0b0c7151f94d4c3be18661e936199319533887ad95e13e10eb6906fde51736"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu963ra.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu963ra.h",
+      "bytes": 394,
+      "sha256": "153792465989b3357e67212e258cde980845fe644b311b8a930987b3023d53b7"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu_core.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu_core.cpp",
+      "bytes": 1475,
+      "sha256": "82957c82d2cb283b7044b100c12a93d6d0b8ec6fb110eeaed4a6ec0ff8e428e5"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_imu_core.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_imu_core.h",
+      "bytes": 679,
+      "sha256": "0024e37ead7f39bab37b10b23bae93ff9e690f1983ff46524081fe9e255a13c1"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_ips200_fb.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_ips200_fb.cpp",
+      "bytes": 9148,
+      "sha256": "f39039986278ac9ad9935b9f7a264e3ecdbb6d57072e688e562ef2873b0129bd"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_ips200_fb.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_ips200_fb.h",
+      "bytes": 1192,
+      "sha256": "d1574cd44cd02d0a558873251a077996f8a2038491d166eabc8cc4156f0b3d64"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_uvc.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_uvc.cpp",
+      "bytes": 1912,
+      "sha256": "41c0e633b84727adcf10d1c4bc7e141b28a11f6957a0f03d240f73f296fceae5"
+    },
+    {
+      "path": "firmware/ZF/zf_device/zf_device_uvc.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_device/zf_device_uvc.h",
+      "bytes": 306,
+      "sha256": "0df052f64fb9642f2512114abb8450f4c029ff1845a1557308b2296fa459d4ed"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_adc.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_adc.cpp",
+      "bytes": 406,
+      "sha256": "c4d1761a0429eb9767581d51739504de9e34f2e279ec2e7d3602b417debafead"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_adc.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_adc.h",
+      "bytes": 188,
+      "sha256": "2f2067a48be7ea5f709dbcbae525b246327ad20f48ddbe6680428983e30e8f82"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_delay.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_delay.cpp",
+      "bytes": 1776,
+      "sha256": "49ef45ede3e56736d0bf1a1dd00fba61ab3c8b6c18a2d841220a1c3b5aabfe75"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_delay.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_delay.h",
+      "bytes": 1951,
+      "sha256": "6bcb82e7afcb54d6149a86c4c21eff8cee8a6e480bfaaf6779df576ed9ceaee7"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_encoder.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_encoder.cpp",
+      "bytes": 1927,
+      "sha256": "9e76e5422c2fe03b7dfeed825b92efbf700b09e0b462ddb7a16313a4662db19f"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_encoder.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_encoder.h",
+      "bytes": 1898,
+      "sha256": "e9223b8c856d70cac947f502ad4c01ed7714a36f337cbb1512dd2746b897cddd"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_file.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_file.cpp",
+      "bytes": 1356,
+      "sha256": "115a8834f62b09640c68584b1bb8e05ced0d5edd719bc701039845c6c976b26c"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_file.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_file.h",
+      "bytes": 493,
+      "sha256": "a7a973f35eecdcb29a775820ab96af808413c791f9ffc04eb03788e2502e7e8a"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_gpio.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_gpio.cpp",
+      "bytes": 292,
+      "sha256": "bf4e47efd13fe1257f6633cd2baf656f26cd52bb6a5405e4e80608b7c8c339fe"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_gpio.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_gpio.h",
+      "bytes": 221,
+      "sha256": "47d9da737a966dce488179a48d8e26e3c223d5386e6d2d7ec11e016e15fdd515"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_pit.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_pit.cpp",
+      "bytes": 2763,
+      "sha256": "81eb6a583a83722e3ecaf6177340b3c6a79866180b8082de86cbe1ef65b8dd4f"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_pit.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_pit.h",
+      "bytes": 2332,
+      "sha256": "202d2d88feb642b44b273a8f847294f66934c5dacb0f5b17fa17919443c2c50f"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_pwm.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_pwm.cpp",
+      "bytes": 2014,
+      "sha256": "fddb17eada7b063b9528397cd4cdfb1c1d38157dfae35474423747e03396ba7f"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_pwm.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_pwm.h",
+      "bytes": 2440,
+      "sha256": "dc2715e7952af058cb226b0b71a70778836c16cb44c47fdc8249b7c2828d6aa0"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_tcp_client.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_tcp_client.cpp",
+      "bytes": 2448,
+      "sha256": "893366a2360aa57d35f2c4005193bfd86907b34109e01267246c1e4d84d4442f"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_tcp_client.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_tcp_client.h",
+      "bytes": 297,
+      "sha256": "8c08f35bce82129e1d541207db97843cba21db7fb65aceced1272e409a217e9d"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_udp.cpp",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_udp.cpp",
+      "bytes": 1404,
+      "sha256": "d954d278b73cdcfe986205ff5bafe680061e8d1711266c7dbd64c9f789567e8c"
+    },
+    {
+      "path": "firmware/ZF/zf_driver/zf_driver_udp.h",
+      "source_relative_path": "tools/official-upper/original/car-source/ZF/zf_driver/zf_driver_udp.h",
+      "bytes": 260,
+      "sha256": "39b043647c92cc467abc824a1dfc75d5d735b3b8128cbd645e162e8ff600d050"
+    },
+    {
+      "path": "upper/web.html",
+      "source_relative_path": "tools/official-upper/original/web.html",
+      "bytes": 12833,
+      "sha256": "799eae7456fb6ce82dbac585b8eb097dc9c7376016540e25f949ebb5012b7e07"
+    },
+    {
+      "path": "upper/run.js",
+      "source_relative_path": "tools/official-upper/original/run.js",
+      "bytes": 7609,
+      "sha256": "f6f277289903ae739dfd411dd0c82b458439c39b86638c86ff5139d8d88a543c"
+    },
+    {
+      "path": "upper/package.json",
+      "source_relative_path": "tools/official-upper/original/package.json",
+      "bytes": 165,
+      "sha256": "bf5995c80e9709a08a45287420256ae8052113142f7f976b6c303b71e646f355"
+    },
+    {
+      "path": "scripts/windows-original/start.cmd",
+      "source_relative_path": "tools/official-upper/start.cmd",
+      "bytes": 212,
+      "sha256": "983b7b68925b24116e3365f63282b6f4ef869ba2dc8bfff8533f6bf1305ec307"
+    },
+    {
+      "path": "scripts/windows-original/start.ps1",
+      "source_relative_path": "tools/official-upper/start.ps1",
+      "bytes": 4467,
+      "sha256": "5d037bf72be561443d75b204ff0b66128d3d72f63189e0f7948386bff7736a80"
+    },
+    {
+      "path": "scripts/windows-original/connect-car.ps1",
+      "source_relative_path": "tools/official-upper/connect-car.ps1",
+      "bytes": 3126,
+      "sha256": "391c28ccb16156355e07d1e52afaf6879a82e31b0e6812d2c0e3e4fc7027ae80"
+    },
+    {
+      "path": "scripts/windows-original/stop.cmd",
+      "source_relative_path": "tools/official-upper/stop.cmd",
+      "bytes": 60,
+      "sha256": "d8e6d531fa07b2450ba9d4671706bb54f6eda11590339d334fbde7076b5c0a70"
+    },
+    {
+      "path": "scripts/windows-original/stop.ps1",
+      "source_relative_path": "tools/official-upper/stop.ps1",
+      "bytes": 380,
+      "sha256": "507e0b55c961686e65bd444965aa5cce030ab3eec038490474e6270a86beafd3"
+    },
+    {
+      "path": "tests/image_steering_tests.cpp",
+      "source_relative_path": "tools/official-upper/tests/image_steering_tests.cpp",
+      "bytes": 7425,
+      "sha256": "65c72c4e3195b5518586eab2ac2b5a980d836ecfd6babe8d31f42c46af25b34e"
+    },
+    {
+      "path": "tests/start_button_tests.cpp",
+      "source_relative_path": "tools/official-upper/tests/start_button_tests.cpp",
+      "bytes": 4915,
+      "sha256": "e5d97d9b84d852d3568a9428280714c6fc8dd5cd8edf65e5df286005deafe22c"
+    },
+    {
+      "path": "tests/run-image-tests.sh",
+      "source_relative_path": "tools/official-upper/tests/run-image-tests.sh",
+      "bytes": 627,
+      "sha256": "cdce928d6263129a48288fc83b12391031a01acee6bff2fcfe8f874c95db50a2"
+    },
+    {
+      "path": "tests/run-button-tests.sh",
+      "source_relative_path": "tools/official-upper/tests/run-button-tests.sh",
+      "bytes": 890,
+      "sha256": "ba1d4733dd325ff8acf9e48bafa1d61e75975a02a2c9df5884184d8a4c1d252e"
+    },
+    {
+      "path": "upper/pnpm-lock.yaml",
+      "source": "Existing official upper-computer VM dependency lockfile",
+      "bytes": 28925,
+      "sha256": "376abfaa70fe45061384af7618234b0b6e264d8a5a0808e2da76f716f2bb0a0a"
+    }
+  ]
+}

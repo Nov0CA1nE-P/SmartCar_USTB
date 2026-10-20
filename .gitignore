@@ -1,0 +1,43 @@
+# Build outputs and local verification work
+/build/
+/.verification/
+/firmware/build/
+/firmware/project
+/tests/results/
+/tests/button-results/
+*.o
+*.out
+*.log
+*.pid
+
+# Runtime captures and installed dependencies
+node_modules/
+/upper/image/
+/upper/data/
+/image/
+/data/
+.venv/
+__pycache__/
+*.pyc
+
+# Private machine configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.local.json
+*.local.ps1
+
+# Local archives and editor/OS artifacts
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+.DS_Store
+Thumbs.db
+
+# Do not ignore *.so or *.a: firmware/ZF contains supplied build dependencies.
