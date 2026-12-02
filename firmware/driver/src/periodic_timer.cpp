@@ -1,8 +1,10 @@
 #include "periodic_timer.h"
 
-#include <functional>
+#include <memory>
 
 #include "zf_driver_pit.h"
+
+static std::unique_ptr<Pit_timer> g_timer;
 
 /**
  * @brief 初始化毫秒级周期定时器。
@@ -13,10 +15,12 @@
  */
 int PeriodicTimer_InitMs(uint32_t ms, PeriodicTimer_Callback callback)
 {
-    if (callback == NULL || ms == 0) {
-        return -1;
-    }
-    std::function<void()> func = callback;
-    pit_ms_init(ms, func);
+    if (callback == nullptr || ms == 0 || g_timer) return -1;
+    g_timer = std::make_unique<Pit_timer>(std::chrono::milliseconds(ms), callback);
     return 0;
+}
+
+void PeriodicTimer_Stop(void)
+{
+    g_timer.reset();
 }

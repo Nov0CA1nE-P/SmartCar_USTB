@@ -1,6 +1,7 @@
 #ifndef APP_CONTROL_H
 #define APP_CONTROL_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include "protocol.h"
 #include "start_button.h"
@@ -12,6 +13,10 @@ typedef enum {
     PID_POSITION = 0,     // 位置式 PID
     PID_INCREMENTAL = 1   // 增量式 PID
 } PidMode;
+
+enum MotorControlMode { MOTOR_MODE_OPEN, MOTOR_MODE_CLOSED };
+constexpr float MAX_CLOSED_SPEED = 500.0f;
+constexpr float MAX_CLOSED_PWM = 4000.0f;
 
 /**
  * @brief PID 控制器结构体。
@@ -29,7 +34,8 @@ typedef struct {
     float prev_error;    // 上上次误差
     float integral;      // 位置式 PID 积分项
     float output;        // PID 输出
-    float output_limit;  // 输出限幅，0 表示不限幅
+    float output_limit;  // 位置式为对称限幅（0 为不限幅）；增量式为上限
+    float min_output;    // 增量式下限
     float integral_limit;// 积分限幅，0 表示不限幅
 } PidController;
 
@@ -42,15 +48,17 @@ void Control_Init(void);
 void Control_Update5ms(void);
 void Control_SetRunState(int running);
 int Control_IsRunning(void);
+void Control_NotifySignalStop(void);
+void Control_RequestShutdown(void);
+bool Control_IsShutdownApplied(void);
+bool Control_TakeEncoderFault(void);
 StartButtonEvent Control_UpdateStartButton(int level, uint64_t now_ms);
 void Control_SetTurningCenter(int center);
 int Control_GetTurningCenter(void);
 void Control_SetMotorBasePwm(int pwm);
-void Control_SetMotorBaseSpeed(int speed);
 void Control_SetServoPid(float kp, float ki, float kd);
-void Control_SetMotorPid(float kp, float ki, float kd);
-void Control_ServoByTurningCenter(int center);
-void Control_MotorByPwm(int base_pwm, float servo_output);
 int Control_HandleCommand(const ProtocolCommand *command);
+/** Handle and acknowledge a new command using the untruncated input. */
+bool Control_HandleRawCommand(const char *text, char *reply, size_t reply_size);
 
 #endif /* APP_CONTROL_H */

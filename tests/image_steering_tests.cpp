@@ -4,6 +4,7 @@
 #include <opencv2/opencv.hpp>
 #include "image.h"
 #include "control.h"
+#include "encoder_driver.h"
 #include "camera_driver.h"
 #include "motor_driver.h"
 #include "encoder_driver.h"
@@ -17,6 +18,9 @@ int Camera_ReadFrame(cv::Mat *frame) { *frame = camera_frame.clone(); return fra
 void Camera_Release(void) {}
 void Servo_SetPulse(unsigned int value) { pulse = value; }
 void Encoder_Update(void) {}
+int Encoder_DriverIsReady(void) { return 0; }
+int Encoder_SetDirectionSigns(int, int) { return 0; }
+EncoderDriverSnapshot Encoder_GetSnapshot(void) { return {}; }
 void Motor_Stop(void) { motor_left = motor_right = 0; }
 void Motor_SetPwm(int left, int right) { motor_left = left; motor_right = right; }
 
@@ -124,9 +128,9 @@ int main()
     Search(); calcTurningCenter();
     require(turning_center == 80, "rows beyond lookahead do not steer");
 
-    Control_ServoByTurningCenter(-100);
+    Control_SetTurningCenter(-100); Control_Update5ms();
     require(pulse == SERVO_MAX_VALUE, "upper mechanical PWM bound retained");
-    Control_ServoByTurningCenter(300);
+    Control_SetTurningCenter(300); Control_Update5ms();
     require(pulse == SERVO_MIN_VALUE, "lower mechanical PWM bound retained");
 
     camera_frame = cv::Mat::zeros(CAMERA_FRAME_HEIGHT, CAMERA_FRAME_WIDTH, CV_8UC3);

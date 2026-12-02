@@ -112,15 +112,21 @@ int Gpio_SetValue(Gpio *gpio, int value)
  * @retval 0 低电平。
  * @retval 1 高电平。
  */
+int Gpio_ReadValueChecked(Gpio *gpio)
+{
+    if (gpio == NULL || gpio->fd < 0 || lseek(gpio->fd, 0, SEEK_SET) < 0) {
+        return -1;
+    }
+    char text = '\0';
+    if (read(gpio->fd, &text, 1) != 1) {
+        return -1;
+    }
+    if (text == '1') return 1;
+    if (text == '0') return 0;
+    return -1;
+}
+
 int Gpio_ReadValue(Gpio *gpio)
 {
-    if (gpio == NULL || gpio->fd < 0) {
-        return 0;
-    }
-    char text = 0;
-    lseek(gpio->fd, 0, SEEK_SET);
-    if (read(gpio->fd, &text, 1) != 1) {
-        return 0;
-    }
-    return (text == '1') ? 1 : 0;
+    return Gpio_ReadValueChecked(gpio) == 1 ? 1 : 0;
 }

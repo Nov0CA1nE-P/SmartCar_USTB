@@ -14,14 +14,14 @@
 #include "control.h"
 #include "image.h"
 #include "init.h"
-#include "motor_driver.h"
+#include "periodic_timer.h"
 #include "protocol.h"
 #include "vehicle_comm.h"
 #include "voltage_driver.h"
 
-static volatile int g_program_running = 1; // 主函数运行标志
-
-static volatile int g_transmit_fps = 10; // 图传目标帧率，单位 fps。默认 10，可由 SET_FPS 指令修改
+static_assert(std::atomic<bool>::is_always_lock_free, "Signal flag must be lock-free");
+static std::atomic<bool> g_program_running{true};
+static std::atomic<int> g_transmit_fps{10};
 
 // Read errors must not be interpreted as a pressed (low) start key.
 static int ReadStartButton(void)
@@ -57,8 +57,8 @@ static void UpdateStartButton(void)
 static void OnSignal(int signal_number)
 {
     (void)signal_number;
-    g_program_running = 0; // 主函数停止运行
-    Control_SetRunState(0);
+    g_program_running.store(false);
+    Control_NotifySignalStop();
 }
 
 /**
@@ -67,6 +67,12 @@ static void OnSignal(int signal_number)
  */
 static void OnCommand(const char *text)
 {
+    char reply[256];
+    if (Control_HandleRawCommand(text, reply, sizeof(reply))) {
+        printf("[Command] %s\n", reply);
+        VehicleComm_SendText(reply);
+        return;
+    }
     ProtocolCommand command;
     if(Protocol_ParseCommand(text, &command) != 0)
     {
@@ -130,12 +136,13 @@ int main(void)
         printf("systemInit failed\n");
         return 1;
     }
-    Control_SetServoPid(2, 0, 0);   // 静态图像转向首测：先用 P，避免旧 D 参数使舵机瞬间打满
-    Control_SetMotorBasePwm(2000);  // 设置电机开环 PWM 值
-
     int frame_index = 0; // 帧索引
-    while(g_program_running != 0) // 主循环，受 g_program_running 控制
+    while(g_program_running.load())
     {
+        if (Control_TakeEncoderFault()) {
+            printf("[Control] MOTOR_FAULT,ENC_INVALID\n");
+            VehicleComm_SendText("MOTOR_FAULT,ENC_INVALID");
+        }
         UpdateStartButton(); // 非阻塞延时；网页 START/STOP 会取消已有按键请求
         if(Image_Update() != 0) // 图像处理
         {
@@ -146,7 +153,7 @@ int main(void)
         Control_SetTurningCenter(Image_GetTurningCenter()); // 将图像处理得到的转向中心传递给控制算法
 
         // 应用 FPS 并传输图像到上位机
-        int fps = g_transmit_fps;
+        int fps = g_transmit_fps.load();
         if(fps < 1)
         {
             fps = 1;
@@ -180,11 +187,13 @@ int main(void)
         usleep(1000);
     }
 
-    Motor_Stop();
+    Control_RequestShutdown();
+    while (!Control_IsShutdownApplied()) usleep(1000);
+    PeriodicTimer_Stop();
     Image_Release();
-    // VehicleComm_Stop(); // 有 bug
-    std::exit(1);
-    return 0;
+    // VehicleComm_Stop() can hang; do not run global destructors while its threads are still live.
+    fflush(stdout);
+    std::_Exit(1);
 }
 
 

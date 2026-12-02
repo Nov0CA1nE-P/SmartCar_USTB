@@ -18,7 +18,7 @@
  * @retval 0 初始化成功。
  * @retval -1 初始化失败。
  */
-int systemInit(VehicleComm_CommandCallback command_callback, const volatile int *program_running)
+int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<bool> *program_running)
 {
     if(Motor_Init() != 0)
     {
@@ -34,7 +34,7 @@ int systemInit(VehicleComm_CommandCallback command_callback, const volatile int 
 
     if(Encoder_DriverInit() != 0)
     {
-        printf("Encoder_DriverInit failed\n");
+        printf("Encoder_DriverInit failed: OPEN remains available; CLOSED is disabled\n");
     }
 
     Control_Init();
@@ -53,7 +53,7 @@ int systemInit(VehicleComm_CommandCallback command_callback, const volatile int 
 
     while(Image_Init() != 0)
     {
-        if(program_running == NULL || *program_running == 0)
+        if(program_running == NULL || !program_running->load())
         {
             return -1;
         }
@@ -61,7 +61,7 @@ int systemInit(VehicleComm_CommandCallback command_callback, const volatile int 
         sleep(1);
     }
 
-    if(program_running != NULL && *program_running == 0)
+    if(program_running != NULL && !program_running->load())
     {
         return -1;
     }

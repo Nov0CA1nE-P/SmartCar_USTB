@@ -15,6 +15,8 @@ int Gpio_Init(Gpio *gpio, int number);
 void Gpio_Close(Gpio *gpio);
 int Gpio_SetDirection(Gpio *gpio, const char *direction);
 int Gpio_SetValue(Gpio *gpio, int value);
+/** @return 1 high, 0 low, -1 on error or an invalid byte. */
+int Gpio_ReadValueChecked(Gpio *gpio);
 int Gpio_ReadValue(Gpio *gpio);
 
 #endif /* DRIVER_GPIO_H */

@@ -89,6 +89,21 @@ button {
 }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-send { background: var(--green); width: 100%; margin-top: 8px; }
+.command-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 6px;
+    margin: 6px 0 12px;
+}
+.command-shortcuts button {
+    background: #313244;
+    border: 1px solid #45475a;
+    color: var(--text);
+    padding: 5px 6px;
+    font-size: 13px;
+}
+.command-shortcuts button:hover { background: #45475a; }
+.command-shortcuts button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .button-row { display: flex; gap: 8px; margin-top: 8px; }
 .btn-start { background: var(--green); flex: 1; }
 .btn-stop { background: var(--red); flex: 1; }
@@ -151,6 +166,19 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
                 </div>
                 <button class="btn-send" id="sendCommandBtn">发送指令</button>
                 <div class="hint" id="lastCommand">等待发送</div>
+                <div class="hint" id="commandShortcutsLabel">快捷指令（点击填入，不自动发送）</div>
+                <div class="command-shortcuts" role="group" aria-labelledby="commandShortcutsLabel">
+                    <button type="button" data-command="MOTOR_MODE,OPEN">切开环</button>
+                    <button type="button" data-command="MOTOR_MODE,CLOSED">切闭环</button>
+                    <button type="button" data-command="MOTOR_SPEED,80" data-select-params>闭环速度</button>
+                    <button type="button" data-command="MOTOR_PID,10,2,0" data-select-params>电机PID</button>
+                    <button type="button" data-command="MOTOR_DIFF,0" data-select-params>闭环差速</button>
+                    <button type="button" data-command="ENC_DIR,-1,1" data-select-params>编码器方向</button>
+                    <button type="button" data-command="MOTOR_BASE,500" data-select-params>开环PWM</button>
+                    <button type="button" data-command="SERVO_PID,2,0,0" data-select-params>舵机PID</button>
+                    <button type="button" data-command="BATTERY">查电压</button>
+                    <button type="button" data-command="PING">连接测试</button>
+                </div>
             </div>
 
             <div class="panel">
@@ -315,6 +343,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         addLog(`发送指令: ${text}`);
         return true;
     }
+
+    document.querySelectorAll('.command-shortcuts button').forEach(button => {
+        button.addEventListener('click', () => {
+            const template = button.dataset.command;
+            commandInput.value = template;
+            commandInput.focus();
+            const start = button.hasAttribute('data-select-params') ? template.indexOf(',') + 1 : template.length;
+            commandInput.setSelectionRange(start, template.length);
+        });
+    });
 
     document.getElementById('sendCommandBtn').addEventListener('click', () => {
         sendCommand(commandInput.value);

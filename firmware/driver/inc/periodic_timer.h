@@ -9,5 +9,6 @@
 typedef void (*PeriodicTimer_Callback)(void);
 
 int PeriodicTimer_InitMs(uint32_t ms, PeriodicTimer_Callback callback);
+void PeriodicTimer_Stop(void);
 
 #endif /* DRIVER_PERIODIC_TIMER_H */
