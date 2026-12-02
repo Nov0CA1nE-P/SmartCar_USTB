@@ -375,14 +375,16 @@ void Control_Update5ms(void)
         g_log_divider = 0;
         printf("center:%d error:%+.0f pid:%.1f pulse:%d run:%d mode=%s "
                "full=%" PRIu32 "/%" PRIu32 " low=%" PRIu32 "/%" PRIu32 " ctrl=%" PRIu32 "/%" PRIu32
-               " dir=%d/%d valid=%d/%d ready=%d/%d enc=%.2f/%.2f ref=%.2f/%.2f pwm_cmd=%d/%d\n",
+               " dir=%d/%d valid=%d/%d ready=%d/%d enc=%.2f/%.2f ref=%.2f/%.2f pwm_cmd=%d/%d"
+               " raw=%.2f/%.2f stall=%d/%d dist=%.2f/%.2f\n",
                center, static_cast<double>(center) - IMAGE_CENTER_X, g_servo_pid.output, g_servo_pulse,
                static_cast<int>(drive), tick.config.mode == MOTOR_MODE_OPEN ? "OP" : "CL",
                encoder.left.raw.full, encoder.right.raw.full, encoder.left.raw.low, encoder.right.raw.low,
                encoder.left.raw.ctrl, encoder.right.raw.ctrl, encoder.left.raw.dir_raw, encoder.right.raw.dir_raw,
                encoder.left.raw.valid, encoder.right.raw.valid, encoder.left.ready, encoder.right.ready,
                encoder.left.speed_f, encoder.right.speed_f, output.ref_left, output.ref_right,
-               output.pwm_left, output.pwm_right);
+               output.pwm_left, output.pwm_right, encoder.left.raw_speed_f, encoder.right.raw_speed_f,
+               encoder.left.stalled, encoder.right.stalled, encoder.left.distance, encoder.right.distance);
         fflush(stdout);
     }
 }

@@ -16,3 +16,10 @@
 - `firmware/app/src/image.cpp` 未做改动，图像队友可直接基于本提交开发赛道元素识别。
 - 离线检查：Ubuntu VM 下 `run-closed-loop-tests.sh`、`run-button-tests.sh`、`run-image-tests.sh`（ASan/UBSan）及 LoongArch64 交叉编译均通过（TSan 因 VM 缺少运行库跳过）。
 - 实车状态说明：板卡部署与默认 `OPEN + STOP` 停机中值回读已完成；`testall` 与实车日志已确认龙芯硬件 `full_buffer` 停转时会锁存旧值不归零，闭环模式尚待补充停转归零与滤波后再做架空/落地闭环验收。
+
+## 2026-12-02（v2）：编码器停转超时归零、一阶低通滤波与里程累计
+
+- 在 `encoder_driver` 中新增 `(full, low)` 连续 16 拍（80ms）不变判定停转归零（不拖 EMA 尾巴）、单拍尖峰限幅（`±2000`）与一阶低通滤波（`alpha=0.35`）；切换 `ENC_DIR` 时自动清零滤波历史。
+- 新增双轮及平均里程累计接口（`Encoder_ResetDistance`、`Encoder_GetLeftDistance`、`Encoder_GetRightDistance`、`Encoder_GetAvgDistance`），停转期间零漂移，供后续斑马线冷却、圆环 1.5m 与终点 1.5m 停车使用。
+- 10Hz 日志补充 `raw`、`stall`、`dist` 字段；`closed_loop_tests.cpp` 补齐停转边界、滤波、尖峰限幅与里程单测。
+- 离线检查：Ubuntu VM 下全部 3 套 ASan/UBSan 离线测试与 LoongArch64 交叉编译均通过；尚未部署到板卡（待硬件排查 H 桥与左右插口后统一上板验收）。

@@ -7,7 +7,6 @@
 #include "encoder_driver.h"
 #include "camera_driver.h"
 #include "motor_driver.h"
-#include "encoder_driver.h"
 #include "servo_driver.h"
 
 static unsigned int pulse = 0;
@@ -20,7 +19,12 @@ void Servo_SetPulse(unsigned int value) { pulse = value; }
 void Encoder_Update(void) {}
 int Encoder_DriverIsReady(void) { return 0; }
 int Encoder_SetDirectionSigns(int, int) { return 0; }
-EncoderDriverSnapshot Encoder_GetSnapshot(void) { return {}; }
+EncoderDriverSnapshot Encoder_GetSnapshot(void)
+{
+    EncoderDriverSnapshot snapshot{};
+    snapshot.left.raw.dir_raw = snapshot.right.raw.dir_raw = -1;
+    return snapshot;
+}
 void Motor_Stop(void) { motor_left = motor_right = 0; }
 void Motor_SetPwm(int left, int right) { motor_left = left; motor_right = right; }
 

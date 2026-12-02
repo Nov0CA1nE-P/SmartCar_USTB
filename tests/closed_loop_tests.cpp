@@ -148,13 +148,13 @@ static void testEncoder()
     requireNear(snapshot.left.speed_f, 0.0f, "zero period maps to zero speed");
     setWheels(3000000);
     Encoder_Update();
-    requireNear(Encoder_GetLeftSpeedF(), 2.0f / 3.0f, "left floating speed and default sign");
-    requireNear(Encoder_GetRightSpeedF(), 2.0f / 3.0f, "right floating speed and default sign");
+    requireNear(Encoder_GetLeftSpeedF(), 0.35f * 2.0f / 3.0f, "left floating speed and default sign");
+    requireNear(Encoder_GetRightSpeedF(), 0.35f * 2.0f / 3.0f, "right floating speed and default sign");
     require(Encoder_GetLeftSpeed() == 0 && Encoder_GetRightSpeed() == 0, "legacy integer getters");
     require(Encoder_SetDirectionSigns(1, -1) == 0 && Encoder_SetDirectionSigns(-1, 0) == -1, "atomic validation of both signs");
     Encoder_Update();
-    requireNear(Encoder_GetLeftSpeedF(), -2.0f / 3.0f, "left flipped sign");
-    requireNear(Encoder_GetRightSpeedF(), -2.0f / 3.0f, "right flipped sign");
+    requireNear(Encoder_GetLeftSpeedF(), -0.35f * 2.0f / 3.0f, "left flipped sign");
+    requireNear(Encoder_GetRightSpeedF(), -0.35f * 2.0f / 3.0f, "right flipped sign");
     setDirection(1, 'x');
     Gpio gpio{};
     gpio.fd = fileno(directions[1]);
@@ -348,8 +348,8 @@ static void testCommandsAndControl()
     ok("ENC_DIR,1,-1");
     setWheels(100000);
     Control_Update5ms();
-    requireNear(Encoder_GetLeftSpeedF(), -20, "ENC_DIR published to left sampling");
-    requireNear(Encoder_GetRightSpeedF(), -20, "ENC_DIR published to right sampling");
+    requireNear(Encoder_GetLeftSpeedF(), -7, "ENC_DIR published to left sampling");
+    requireNear(Encoder_GetRightSpeedF(), -7, "ENC_DIR published to right sampling");
     ok("MOTOR_MODE,OPEN");
     setDirection(1, 'x');
     Control_SetRunState(1);
@@ -418,9 +418,71 @@ static void testStopGenerationAndConcurrency()
     pwm(0, 0, "shutdown PWM neutral");
 }
 
+static void testEncoderFeedback()
+{
+    Encoder_SetDirectionSigns(-1, 1);
+    setWheels(0);
+    Encoder_Update();
+    require(Encoder_GetSnapshot().left.stalled, "zero period stalls immediately");
+    Encoder_ResetDistance();
+    setWheels(10000);
+    setRegister(1, FULL_BUFFER_OFFSET, 0);
+    Encoder_Update();
+    requireNear(Encoder_GetLeftSpeedF(), 70, "first EMA step from zero");
+    for (int tick = 1; tick <= 15; ++tick) {
+        Encoder_Update();
+        const auto left = Encoder_GetSnapshot().left;
+        require(!left.stalled && left.raw_speed_f == 200 && left.speed_f > 0, "15 repeats still moving");
+        requireNear(left.distance, 1.0f + tick, "distance follows raw not EMA");
+        if (tick == 1) requireNear(left.speed_f, 115.5f, "second EMA step");
+    }
+    for (int tick = 0; tick < 20; ++tick) {
+        Encoder_Update();
+        const auto left = Encoder_GetSnapshot().left;
+        require(left.raw.valid && left.stalled && left.raw_speed_f == 0 && left.speed_f == 0, "repeat 16 cuts EMA immediately");
+        requireNear(Encoder_GetLeftDistance(), 16, "no drift while latched");
+    }
+    requireNear(Encoder_GetAvgDistance(), 8, "average includes stationary wheel");
+    setRegister(0, LOW_BUFFER_OFFSET, 4321);
+    Encoder_Update();
+    require(!Encoder_GetSnapshot().left.stalled, "low change releases latch");
+    requireNear(Encoder_GetLeftSpeedF(), 70, "restart uses fresh EMA");
+    setRegister(0, FULL_BUFFER_OFFSET, 8000);
+    Encoder_Update();
+    requireNear(Encoder_GetLeftSpeedF(), 133, "one-tick spike smoothed");
+    setRegister(0, FULL_BUFFER_OFFSET, 10000);
+    Encoder_Update();
+    requireNear(Encoder_GetLeftSpeedF(), 156.45f, "EMA after spike");
+    for (int tick = 0; tick < 16; ++tick) Encoder_Update();
+    require(Encoder_GetSnapshot().left.stalled, "latched again");
+    setRegister(0, FULL_BUFFER_OFFSET, 1);
+    Encoder_Update();
+    require(!Encoder_GetSnapshot().left.stalled && Encoder_GetSnapshot().left.raw_speed_f == 2000, "full change releases latch; capped");
+    requireNear(Encoder_GetLeftSpeedF(), 700, "clamp precedes EMA");
+    Encoder_ResetDistance();
+    Encoder_SetDirectionSigns(1, 1);
+    Encoder_Update();
+    requireNear(Encoder_GetLeftSpeedF(), -700, "sign flip drops old EMA");
+    requireNear(Encoder_GetSnapshot().left.raw_speed_f, -2000, "negative spike capped");
+    requireNear(Encoder_GetLeftDistance(), -10, "signed capped distance step");
+    setDirection(0, 'x');
+    Encoder_Update();
+    const auto invalid = Encoder_GetSnapshot().left;
+    require(!invalid.raw.valid && !invalid.stalled && invalid.raw_speed_f == 0 && invalid.speed_f == 0 && invalid.distance == -10,
+            "invalid sample resets feedback without integrating");
+    setDirection(0, '0');
+    setRegister(1, FULL_BUFFER_OFFSET, 10000);
+    Encoder_Update();
+    requireNear(Encoder_GetLeftSpeedF(), -700, "valid sample after error starts fresh");
+    requireNear(Encoder_GetRightDistance(), 1, "independent right distance");
+    Encoder_ResetDistance();
+    require(Encoder_GetLeftDistance() == 0 && Encoder_GetRightDistance() == 0 && Encoder_GetAvgDistance() == 0, "reset both wheels");
+}
+
 int main()
 {
     testEncoder();
+    testEncoderFeedback();
     testPid();
     testCommandsAndControl();
     testStopGenerationAndConcurrency();
