@@ -10,10 +10,12 @@
 #include "zf_common_headfile.h"
 #include "lq_ncnn.h"
 #include <opencv2/opencv.hpp>
+#include "beep_driver.h"
 #include "board_config.h"
 #include "control.h"
 #include "image.h"
 #include "init.h"
+#include "ncnn_task.h"
 #include "periodic_timer.h"
 #include "protocol.h"
 #include "vehicle_comm.h"
@@ -69,6 +71,11 @@ static void OnCommand(const char *text)
 {
     char reply[256];
     if (Control_HandleRawCommand(text, reply, sizeof(reply))) {
+        printf("[Command] %s\n", reply);
+        VehicleComm_SendText(reply);
+        return;
+    }
+    if (NcnnTask_HandleCommand(text, reply, sizeof(reply))) {
         printf("[Command] %s\n", reply);
         VehicleComm_SendText(reply);
         return;
@@ -190,6 +197,8 @@ int main(void)
     Control_RequestShutdown();
     while (!Control_IsShutdownApplied()) usleep(1000);
     PeriodicTimer_Stop();
+    NcnnTask_Stop();
+    Beep_Close();
     Image_Release();
     // VehicleComm_Stop() can hang; do not run global destructors while its threads are still live.
     fflush(stdout);

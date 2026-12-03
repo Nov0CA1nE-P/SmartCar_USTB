@@ -23,3 +23,11 @@
 - 新增双轮及平均里程累计接口（`Encoder_ResetDistance`、`Encoder_GetLeftDistance`、`Encoder_GetRightDistance`、`Encoder_GetAvgDistance`），停转期间零漂移，供后续斑马线冷却、圆环 1.5m 与终点 1.5m 停车使用。
 - 10Hz 日志补充 `raw`、`stall`、`dist` 字段；`closed_loop_tests.cpp` 补齐停转边界、滤波、尖峰限幅与里程单测。
 - 离线检查：Ubuntu VM 下全部 3 套 ASan/UBSan 离线测试与 LoongArch64 交叉编译均通过；尚未部署到板卡（待硬件排查 H 桥与左右插口后统一上板验收）。
+
+## 2026-12-03：异步后台 NCNN 推理与蜂鸣器模块
+
+- 新增有源蜂鸣器驱动（`driver/inc/beep_driver.h`、`driver/src/beep_driver.cpp`），支持可中断鸣响与退出自动静音；GPIO 初始化失败时自动降级为日志模拟，不阻断整车启动（`BEEP_GPIO_PIN` 默认 41，需按实车久久派 Linux GPIO 编号核对）。
+- 新增后台异步 NCNN 推理任务（`app/inc/ncnn_task.h`、`app/src/ncnn_task.cpp`），独立单线程 + 有界队列，零阻塞 60fps 图像主循环与 5ms 控制中断；内置武器（1 声）/物资（2 声）/交通工具（3 声）中英文大小类映射及 `labels.txt` 自动加载；默认模型不存在时不影响循迹。
+- 新增两条在线测试指令：`INFER_TEST[,图片路径]` 与 `BEEP_TEST,<1|2|3>`，推理完成后打印终端日志并回传 `INFER_RESULT,...` 到上位机。
+- 图像队友后续在 `firmware/app/src/image.cpp` 识别到圆环后，可直接调用 `NcnnTask_TriggerInfer()` 触发后台推理与蜂鸣器响应。
+- 离线检查：Ubuntu VM 下 `run-ncnn-task-tests.sh`、`run-closed-loop-tests.sh`、`run-button-tests.sh`、`run-image-tests.sh`（ASan/UBSan）及 LoongArch64 交叉编译均通过；尚未部署至板卡验收。

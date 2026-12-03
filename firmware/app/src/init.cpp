@@ -3,11 +3,13 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#include "beep_driver.h"
 #include "board_config.h"
 #include "control.h"
 #include "encoder_driver.h"
 #include "image.h"
 #include "motor_driver.h"
+#include "ncnn_task.h"
 #include "periodic_timer.h"
 #include "servo_driver.h"
 
@@ -50,6 +52,24 @@ int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<b
         printf("VehicleComm_Start failed\n");
         return -1;
     }
+
+    if(Beep_Init(BEEP_GPIO_PIN) != 0)
+    {
+        printf("Beep_Init failed on GPIO %d; buzzer will run in log-only mode\n", BEEP_GPIO_PIN);
+    }
+
+    NcnnTaskConfig ncnn_cfg;
+    ncnn_cfg.param_path = NCNN_DEFAULT_PARAM_PATH;
+    ncnn_cfg.bin_path = NCNN_DEFAULT_BIN_PATH;
+    ncnn_cfg.labels_path = NCNN_DEFAULT_LABELS_PATH;
+    ncnn_cfg.default_image_path = NCNN_DEFAULT_TEST_IMAGE_PATH;
+    ncnn_cfg.input_width = NCNN_DEFAULT_INPUT_WIDTH;
+    ncnn_cfg.input_height = NCNN_DEFAULT_INPUT_HEIGHT;
+    ncnn_cfg.beep_on_ms = BEEP_ON_MS;
+    ncnn_cfg.beep_off_ms = BEEP_OFF_MS;
+    NcnnTask_Start(ncnn_cfg, [](const char *msg) {
+        if (msg != NULL) VehicleComm_SendText(msg);
+    });
 
     while(Image_Init() != 0)
     {

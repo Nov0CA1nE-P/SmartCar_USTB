@@ -61,4 +61,17 @@
 #define UPPER_COMPUTER_PORT             3000
 #define CONTROL_PERIOD_MS               5
 
+/* buzzer (B1 active 3kHz via Q9 on BEEP_GPIO; verify exact Linux GPIO number on board) */
+#define BEEP_GPIO_PIN                   41
+#define BEEP_ON_MS                      180
+#define BEEP_OFF_MS                     150
+
+/* NCNN local inference default paths */
+#define NCNN_DEFAULT_PARAM_PATH         "/home/root/model.ncnn.param"
+#define NCNN_DEFAULT_BIN_PATH           "/home/root/model.ncnn.bin"
+#define NCNN_DEFAULT_LABELS_PATH        "/home/root/labels.txt"
+#define NCNN_DEFAULT_TEST_IMAGE_PATH    "/home/root/test.jpg"
+#define NCNN_DEFAULT_INPUT_WIDTH        64
+#define NCNN_DEFAULT_INPUT_HEIGHT       64
+
 #endif /* DRIVER_BOARD_CONFIG_H */
