@@ -61,8 +61,8 @@
 #define UPPER_COMPUTER_PORT             3000
 #define CONTROL_PERIOD_MS               5
 
-/* buzzer (B1 active 3kHz via Q9 on BEEP_GPIO; verify exact Linux GPIO number on board) */
-#define BEEP_GPIO_PIN                   41
+/* buzzer (B1 active 3kHz via Q9 on BEEP_GPIO; teammate uses 45, schematic notes 41 — verify live via BEEP_PIN) */
+#define BEEP_GPIO_PIN                   45
 #define BEEP_ON_MS                      180
 #define BEEP_OFF_MS                     150
 
@@ -71,6 +71,8 @@
 #define NCNN_DEFAULT_BIN_PATH           "/home/root/model.ncnn.bin"
 #define NCNN_DEFAULT_LABELS_PATH        "/home/root/labels.txt"
 #define NCNN_DEFAULT_TEST_IMAGE_PATH    "/home/root/test.jpg"
+#define NCNN_MODEL_IMAGE_DIR            "/home/root/model_image_receive"
+#define NCNN_MODEL_IMAGE_PREFIX         "/home/root/model_image_receive/model_image_"
 #define NCNN_DEFAULT_INPUT_WIDTH        64
 #define NCNN_DEFAULT_INPUT_HEIGHT       64
 

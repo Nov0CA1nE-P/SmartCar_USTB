@@ -4,10 +4,20 @@ include(cross.cmake)
 cmake_minimum_required(VERSION 3.5)
 project(project VERSION 0.1.0 LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -pthread -Wall")
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wall")
+# CMake versions before 3.8 do not know the C++17 target property value.
+if(CMAKE_VERSION VERSION_LESS "3.8")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=gnu++17")
+else()
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
+# Keep finite-value guards intact; do not enable fast-math.
+# LS2K0300 has no LSX/LASX, so keep the toolchain's baseline ISA.
+set(RELEASE_FLAGS "-O3 -flto -ffunction-sections -fdata-sections -fvisibility=hidden -fno-math-errno -fno-trapping-math")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${RELEASE_FLAGS} -pthread -Wall")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${RELEASE_FLAGS} -pthread -Wall")
+# Use the executable linker flags for CMake 3.5 compatibility.
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -flto -Wl,--gc-sections")
 set(CMAKE_BUILD_TYPE "Release")
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE NEVER)
 
@@ -15,7 +25,6 @@ find_package(OpenCV REQUIRED COMPONENTS
     core
     imgproc
     videoio
-    highgui
     imgcodecs
 )
 message(STATUS "OpenCV found in: ${OpenCV_DIR}")
@@ -40,12 +49,16 @@ link_directories(${NCNN_DIR}/lib)
 
 aux_source_directory(driver/src SRC)
 aux_source_directory(app/src SRC)
-aux_source_directory(ZF/zf_common SRC)
-aux_source_directory(ZF/zf_components SRC)
-aux_source_directory(ZF/zf_device SRC)
-aux_source_directory(ZF/zf_driver SRC)
 
-add_executable(${PROJECT_NAME} ${SRC})
+# Voltage ADC uses the ZF file helpers; PeriodicTimer uses Pit_timer.
+# PWM, GPIO, encoder and camera are implemented in driver/src.
+set(ZF_SRC
+    ZF/zf_driver/zf_driver_adc.cpp
+    ZF/zf_driver/zf_driver_file.cpp
+    ZF/zf_driver/zf_driver_pit.cpp
+)
+
+add_executable(${PROJECT_NAME} ${SRC} ${ZF_SRC})
 target_link_libraries(${PROJECT_NAME}
     ${OpenCV_LIBS}
     ncnn

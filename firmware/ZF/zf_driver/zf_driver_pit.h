@@ -42,7 +42,12 @@
 #include <thread>
 #include <atomic>
 #include <chrono>
-#include <functional>
+
+struct PitTickTiming {
+    uint64_t timestamp_us;
+    uint32_t period_us;
+    uint32_t prev_exec_us;
+};
 
 class Pit_timer {
 private:
@@ -56,6 +61,7 @@ private:
 public:
     Pit_timer(std::chrono::milliseconds interval, std::function<void()> callback);
     ~Pit_timer();
+    static PitTickTiming CurrentTiming();
 };
 
 void pit_ms_init(uint32_t ms, std::function<void()> callback);

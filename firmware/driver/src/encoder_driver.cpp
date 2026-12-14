@@ -1,6 +1,7 @@
 #include "encoder_driver.h"
 
 #include "board_config.h"
+#include "control_timing.h"
 
 #include <algorithm>
 
@@ -64,7 +65,7 @@ int Encoder_SetDirectionSigns(int left_sign, int right_sign)
     return 0;
 }
 
-static EncoderChannelSnapshot SampleChannel(EncoderChannel &channel)
+static EncoderChannelSnapshot SampleChannel(EncoderChannel &channel, float dt_sec)
 {
     auto sample = empty_sample;
     sample.ready = channel.ready;
@@ -96,15 +97,21 @@ static EncoderChannelSnapshot SampleChannel(EncoderChannel &channel)
     if (channel.filter_initialized) sample.speed_f += (1.0f - ENCODER_SPEED_FILTER_ALPHA) * channel.filtered_speed_f;
     channel.filtered_speed_f = sample.speed_f;
     channel.filter_initialized = 1;
-    channel.distance += sample.raw_speed_f * (CONTROL_PERIOD_MS / 1000.0f);
+    channel.distance += sample.raw_speed_f * dt_sec;
     sample.distance = channel.distance;
     return sample;
 }
 
 void Encoder_Update(void)
 {
-    g_snapshot.left = SampleChannel(g_left);
-    g_snapshot.right = SampleChannel(g_right);
+    Encoder_UpdateDt(kNominalControlDt);
+}
+
+void Encoder_UpdateDt(float dt_sec)
+{
+    const float dt = ClampControlDt(dt_sec);
+    g_snapshot.left = SampleChannel(g_left, dt);
+    g_snapshot.right = SampleChannel(g_right, dt);
 }
 
 EncoderDriverSnapshot Encoder_GetSnapshot(void) { return g_snapshot; }

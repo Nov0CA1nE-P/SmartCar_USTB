@@ -5,5 +5,6 @@
 int Motor_Init(void);
 void Motor_SetPwm(int left_pwm, int right_pwm);
 void Motor_Stop(void);
+void Motor_Close(void);
 
 #endif /* DRIVER_MOTOR_DRIVER_H */

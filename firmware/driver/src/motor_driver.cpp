@@ -1,5 +1,7 @@
 #include "motor_driver.h"
 
+#include <stdint.h>
+
 #include "board_config.h"
 #include "pwm_controller.h"
 
@@ -33,10 +35,13 @@ static int motor_channel_init(PwmController *pwm, int pin)
  */
 int Motor_Init(void)
 {
+    Motor_Close();
     if (motor_channel_init(&g_motor_left, MOTOR_LEFT_PWM_PIN) != 0) {
+        Motor_Close();
         return -1;
     }
     if (motor_channel_init(&g_motor_right, MOTOR_RIGHT_PWM_PIN) != 0) {
+        Motor_Close();
         return -1;
     }
     Motor_Stop();
@@ -48,7 +53,7 @@ int Motor_Init(void)
  */
 static unsigned int motor_pwm_to_duty(int pwm)
 {
-    long duty = (long)pwm * 5 / 2 + MOTOR_PWM_MID_DUTY;
+    int64_t duty = static_cast<int64_t>(pwm) * 5 / 2 + MOTOR_PWM_MID_DUTY;
     if (duty < 0) {
         duty = 0;
     }
@@ -78,4 +83,10 @@ void Motor_SetPwm(int left_pwm, int right_pwm)
 void Motor_Stop(void)
 {
     Motor_SetPwm(0, 0);
+}
+
+void Motor_Close(void)
+{
+    PwmController_Close(&g_motor_left);
+    PwmController_Close(&g_motor_right);
 }

@@ -98,8 +98,8 @@ static void setWheels(uint32_t full)
 {
     setRegister(0, FULL_BUFFER_OFFSET, full);
     setRegister(1, FULL_BUFFER_OFFSET, full);
-    setDirection(0, '0');
-    setDirection(1, '1');
+    setDirection(0, '1');
+    setDirection(1, '0');
 }
 
 static std::string command(const char *text)
@@ -151,7 +151,7 @@ static void testEncoder()
     requireNear(Encoder_GetLeftSpeedF(), 0.35f * 2.0f / 3.0f, "left floating speed and default sign");
     requireNear(Encoder_GetRightSpeedF(), 0.35f * 2.0f / 3.0f, "right floating speed and default sign");
     require(Encoder_GetLeftSpeed() == 0 && Encoder_GetRightSpeed() == 0, "legacy integer getters");
-    require(Encoder_SetDirectionSigns(1, -1) == 0 && Encoder_SetDirectionSigns(-1, 0) == -1, "atomic validation of both signs");
+    require(Encoder_SetDirectionSigns(-1, 1) == 0 && Encoder_SetDirectionSigns(-1, 0) == -1, "atomic validation of both signs");
     Encoder_Update();
     requireNear(Encoder_GetLeftSpeedF(), -0.35f * 2.0f / 3.0f, "left flipped sign");
     requireNear(Encoder_GetRightSpeedF(), -0.35f * 2.0f / 3.0f, "right flipped sign");
@@ -202,12 +202,12 @@ static void testPid()
     require(pid.last_error == 3 && pid.prev_error == 3, "error history advances");
 
     pid = motorPid(0, 1, 0, 1);
-    pid.output = 3999;
-    requireNear(Pid_CalcIncremental(&pid, 2, 0), 3999, "drop integral pushing above the cap");
+    pid.output = MAX_CLOSED_PWM - 1.0f;
+    requireNear(Pid_CalcIncremental(&pid, 2, 0), MAX_CLOSED_PWM - 1.0f, "drop integral pushing above the cap");
     pid.kp = 10;
-    requireNear(Pid_CalcIncremental(&pid, 6, 0), 4000, "P component is clipped at the hard cap");
+    requireNear(Pid_CalcIncremental(&pid, 6, 0), MAX_CLOSED_PWM, "P component is clipped at the hard cap");
     pid.kp = 0;
-    requireNear(Pid_CalcIncremental(&pid, 0, 2), 3998, "reverse integral leaves upper saturation");
+    requireNear(Pid_CalcIncremental(&pid, 0, 2), MAX_CLOSED_PWM - 2.0f, "reverse integral leaves upper saturation");
     pid.output = 1;
     requireNear(Pid_CalcIncremental(&pid, 0, 2), 1, "drop integral pushing below floor");
     pid.kp = 1000;
@@ -220,25 +220,37 @@ static void testPid()
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const float inf = std::numeric_limits<float>::infinity();
     require(Pid_CalcIncremental(nullptr, 1, 0) == 0, "null PID");
-    pid.output = 5000;
-    requireNear(Pid_CalcIncremental(&pid, nan, 0), 4000, "NaN target returns finite clipped prior output");
-    requireNear(Pid_CalcIncremental(&pid, 0, inf), 4000, "Inf feedback returns clipped prior output");
+    pid.output = MAX_CLOSED_PWM + 1000.0f;
+    requireNear(Pid_CalcIncremental(&pid, nan, 0), MAX_CLOSED_PWM, "NaN target returns finite clipped prior output");
+    requireNear(Pid_CalcIncremental(&pid, 0, inf), MAX_CLOSED_PWM, "Inf feedback returns clipped prior output");
     for (float dt : {0.0f, -1.0f, nan, inf}) {
         pid.dt = dt;
-        requireNear(Pid_CalcIncremental(&pid, 0, 0), 4000, "bad dt returns clipped prior output");
+        requireNear(Pid_CalcIncremental(&pid, 0, 0), MAX_CLOSED_PWM, "bad dt returns clipped prior output");
     }
     pid.dt = 0.005f;
     for (float PidController::*gain : {&PidController::kp, &PidController::ki, &PidController::kd}) {
         pid.*gain = nan;
-        requireNear(Pid_CalcIncremental(&pid, 0, 0), 4000, "bad gain returns clipped prior output");
+        requireNear(Pid_CalcIncremental(&pid, 0, 0), MAX_CLOSED_PWM, "bad gain returns clipped prior output");
         pid.*gain = 0;
     }
-    require(pid.output == 5000 && pid.last_error == 1 && pid.prev_error == 1 && pid.target == 1,
+    require(pid.output == MAX_CLOSED_PWM + 1000.0f && pid.last_error == 1 && pid.prev_error == 1 && pid.target == 1,
             "invalid inputs do not advance state");
     pid.output = nan;
     requireNear(Pid_CalcIncremental(&pid, nan, 0), 0, "non-finite prior output never escapes");
     pid.output_limit = 0;
     requireNear(Pid_CalcIncremental(&pid, 5, 0), 0, "zero limit is not unlimited");
+
+    // W4: straight overspeed (actual > target + 40) bleeds integral rapidly (>= 120 PWM/tick)
+    pid = motorPid(4.0f, 25.0f, 0.0f, 0.005f);
+    pid.output = 3000.0f;
+    pid.last_error = -45.0f;
+    pid.prev_error = -45.0f;
+    const float bled = Pid_CalcIncremental(&pid, 600.0f, 645.0f);
+    require(bled <= 2880.0f, "straight overspeed actual > target + 40 rapidly bleeds integral by >= 120");
+    pid = motorPid(0.0f, 25.0f, 0.0f, 0.005f);
+    pid.output = 1000.0f;
+    const float bleed_3x = Pid_CalcIncremental(&pid, 600.0f, 620.0f);
+    requireNear(bleed_3x, 1000.0f - (25.0f * 3.0f * 0.005f * 20.0f), "moderate overspeed (< -15) uses 3x integral bleed");
 }
 
 static void testCommandsAndControl()
@@ -248,19 +260,26 @@ static void testCommandsAndControl()
     Control_Update5ms();
     require(!Control_IsRunning() && servo_pulse == SERVO_MID_VALUE, "boot stopped and centered");
     pwm(0, 0, "boot motor stopped");
+    // Encoders are ready here, so Control_Init boots directly into CLOSED with default speed 340.
     Control_SetRunState(1);
     Control_Update5ms();
-    pwm(-2000, 2000, "boot mode is OPEN with old polarity");
+    require(motor_left < 0 && motor_right > 0, "boot mode is CLOSED with default 340 forward speed");
+    Control_SetRunState(0);
+    ok("MOTOR_MODE,OPEN");
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-2000, 2000, "explicit OPEN mode works with current polarity");
     ProtocolCommand legacy;
     char reply[64];
     require(!Control_HandleRawCommand("MOTOR_BASE,500", reply, sizeof(reply)) &&
             Protocol_ParseCommand("MOTOR_BASE, 500", &legacy) == 0 && Control_HandleCommand(&legacy) == 1,
             "MOTOR_BASE still uses legacy parser");
+    Control_SetServoPid(2.0f, 0.0f, 0.0f);
     Control_SetTurningCenter(IMAGE_CENTER_X + 10);
     Control_Update5ms();
-    require(servo_pulse == SERVO_MID_VALUE - 20, "boot steering P is 2");
+    require(servo_pulse == SERVO_MID_VALUE - 20, "explicit steering P is 2");
     pwm(-503, 497, "original open differential and physical signs");
-    const char *commands[] = {"MOTOR_MODE,CLOSED", "MOTOR_SPEED,80", "MOTOR_PID,10,2,0", "MOTOR_DIFF,1", "ENC_DIR,-1,1"};
+    const char *commands[] = {"MOTOR_MODE,CLOSED", "MOTOR_SPEED,80", "MOTOR_PID,10,2,0", "MOTOR_DIFF,1", "CURVE_SLOW,0.4", "CORNER_BRAKE,1200", "ENC_DIR,1,-1"};
     for (const char *text : commands) {
         const std::string verb = std::string(text).substr(0, std::string(text).find(','));
         require(command(text) == "ERR," + verb + ",NOT_STOPPED", "reject each command when running");
@@ -283,47 +302,52 @@ static void testCommandsAndControl()
     require(!Control_IsRunning(), "mode transition does not start");
     Control_Update5ms();
     pwm(0, 0, "mode transition keeps PWM neutral");
+    ok("MOTOR_SPEED,0");
     Control_SetRunState(1);
     Control_Update5ms();
-    pwm(0, 0, "default target zero");
+    pwm(0, 0, "zero target stays neutral");
     Control_SetRunState(0);
     ok("MOTOR_SPEED,80");
     for (const char *bad : {"MOTOR_PID,1,,0", "MOTOR_PID,1,2,3,4", "MOTOR_PID,1,2,", "MOTOR_PID,1001,0,0",
                            "MOTOR_PID,-1,0,0", "MOTOR_PID,1,nan,0", "MOTOR_SPEED,50abc", "MOTOR_SPEED,NaN",
-                           "MOTOR_SPEED,Inf", "MOTOR_SPEED,501", "MOTOR_SPEED,500.00001", "MOTOR_SPEED,-1",
+                           "MOTOR_SPEED,Inf", "MOTOR_SPEED,701", "MOTOR_SPEED,700.00001", "MOTOR_SPEED,-1",
                            "MOTOR_SPEED,1e-1000", "MOTOR_SPEED,", "MOTOR_SPEED", "MOTOR_SPEED,,80",
-                           "MOTOR_DIFF,1.01", "MOTOR_DIFF,0x1bad", "MOTOR_DIFF,-0.1", "ENC_DIR,0,1",
+                           "MOTOR_DIFF,1.01", "MOTOR_DIFF,0x1bad", "MOTOR_DIFF,-0.1", "CURVE_SLOW,0.66", "CURVE_SLOW,-0.1",
+                           "CORNER_BRAKE,-1", "CORNER_BRAKE,3001", "CORNER_BRAKE,abc", "ENC_DIR,0,1",
                            "ENC_DIR,1,-2", "ENC_DIR,1,1abc", "MOTOR_MODE,OPEN,", "MOTOR_MODE,CL"}) {
         const std::string verb = std::string(bad).substr(0, std::string(bad).find(','));
         require(command(bad) == "ERR," + verb + ",BAD_ARG", bad);
     }
     const std::string long_command = "MOTOR_SPEED,80" + std::string(300, ' ') + "garbage";
     require(command(long_command.c_str()) == "ERR,MOTOR_SPEED,BAD_ARG", "garbage beyond legacy length limit");
-    Control_SetRunState(1);
-    Control_Update5ms();
-    pwm(-801, 801, "default motor gains / diff zero; invalid commands did not change settings");
-    Control_SetRunState(0);
+    // Verify default curve slowdown + diff at full steer (curve_slow=0.40, diff=0.22, PID=1,0,0, FF=0,0,0, speed=100 -> 60 * 1.22 / 0.78 = 73 / 47)
+    ok("MOTOR_FF,0,0,0");
     ok("MOTOR_PID,1,0,0");
-    ok("MOTOR_DIFF,1");
     ok("MOTOR_SPEED,100");
     Control_SetTurningCenter(IMAGE_CENTER_X + 1000);
     Control_SetRunState(1);
     Control_Update5ms();
     require(servo_pulse == SERVO_MIN_VALUE, "right turn uses limited servo pulse");
-    pwm(-130, 70, "right turn speeds outside left; 30 percent max");
+    pwm(-73, 47, "default curve slowdown 0.40 and diff 0.22 at full right steer");
+    Control_SetRunState(0);
+    ok("CURVE_SLOW,0");
+    ok("MOTOR_DIFF,1");
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-130, 70, "right turn speeds outside left; 30 percent max when curve_slow is 0");
     Control_SetTurningCenter(IMAGE_CENTER_X - 1000);
     Control_Update5ms();
     pwm(-70, 130, "left turn speeds outside right");
     Control_SetRunState(0);
-    ok("MOTOR_SPEED,500");
+    ok("MOTOR_SPEED,700");
     Control_SetRunState(1);
     Control_Update5ms();
-    pwm(-350, 500, "left turn outer target capped at MAX_CLOSED_SPEED");
+    pwm(-490, 700, "left turn outer target capped at MAX_CLOSED_SPEED");
     Control_SetRunState(0);
     ok("MOTOR_PID,1000,2,0");
     Control_SetRunState(1);
     Control_Update5ms();
-    pwm(-4000, 4000, "independent closed hard output limit");
+    pwm(-7200, 7200, "default 550 preset closed hard output limit is 7200");
     const int stops_before_fault = motor_stops;
     setDirection(1, 'x');
     Control_Update5ms();
@@ -335,7 +359,7 @@ static void testCommandsAndControl()
     Control_SetTurningCenter(IMAGE_CENTER_X);
     Control_SetRunState(1);
     Control_Update5ms();
-    pwm(-4000, 4000, "fault reset permits a fresh P step");
+    pwm(-7200, 7200, "fault reset permits a fresh P step capped at 7200");
     Control_SetRunState(0);
     ok("MOTOR_SPEED,0");
     Control_SetRunState(1);
@@ -345,7 +369,7 @@ static void testCommandsAndControl()
     require(Control_TestMotorPidsReset(), "zero target leaves both PID states clear");
     require(Control_IsRunning() && motor_stops == stops_before_zero, "zero target writes Motor_SetPwm(0,0)");
     Control_SetRunState(0);
-    ok("ENC_DIR,1,-1");
+    ok("ENC_DIR,-1,1");
     setWheels(100000);
     Control_Update5ms();
     requireNear(Encoder_GetLeftSpeedF(), -7, "ENC_DIR published to left sampling");
@@ -363,6 +387,7 @@ static void testStopGenerationAndConcurrency()
     Control_Init();
     setWheels(0);
     ok("MOTOR_MODE,CLOSED");
+    ok("MOTOR_FF,0,0,0");
     ok("MOTOR_SPEED,100");
     ok("MOTOR_PID,1,100,0");
     Control_SetRunState(1);
@@ -420,7 +445,7 @@ static void testStopGenerationAndConcurrency()
 
 static void testEncoderFeedback()
 {
-    Encoder_SetDirectionSigns(-1, 1);
+    Encoder_SetDirectionSigns(1, -1);
     setWheels(0);
     Encoder_Update();
     require(Encoder_GetSnapshot().left.stalled, "zero period stalls immediately");
@@ -460,7 +485,7 @@ static void testEncoderFeedback()
     require(!Encoder_GetSnapshot().left.stalled && Encoder_GetSnapshot().left.raw_speed_f == 2000, "full change releases latch; capped");
     requireNear(Encoder_GetLeftSpeedF(), 700, "clamp precedes EMA");
     Encoder_ResetDistance();
-    Encoder_SetDirectionSigns(1, 1);
+    Encoder_SetDirectionSigns(-1, -1);
     Encoder_Update();
     requireNear(Encoder_GetLeftSpeedF(), -700, "sign flip drops old EMA");
     requireNear(Encoder_GetSnapshot().left.raw_speed_f, -2000, "negative spike capped");
@@ -470,7 +495,7 @@ static void testEncoderFeedback()
     const auto invalid = Encoder_GetSnapshot().left;
     require(!invalid.raw.valid && !invalid.stalled && invalid.raw_speed_f == 0 && invalid.speed_f == 0 && invalid.distance == -10,
             "invalid sample resets feedback without integrating");
-    setDirection(0, '0');
+    setDirection(0, '1');
     setRegister(1, FULL_BUFFER_OFFSET, 10000);
     Encoder_Update();
     requireNear(Encoder_GetLeftSpeedF(), -700, "valid sample after error starts fresh");
@@ -479,12 +504,203 @@ static void testEncoderFeedback()
     require(Encoder_GetLeftDistance() == 0 && Encoder_GetRightDistance() == 0 && Encoder_GetAvgDistance() == 0, "reset both wheels");
 }
 
+static void testCornerOverspeedBrake()
+{
+    Control_Init();
+    Encoder_SetDirectionSigns(ENCODER_LEFT_DIR_SIGN_DEFAULT, ENCODER_RIGHT_DIR_SIGN_DEFAULT);
+    auto setSpeed = [](uint32_t period) {
+        setDirection(0, '1');
+        setDirection(1, '0');
+        for (uint32_t i = 0; i < 20; ++i) {
+            setRegister(0, FULL_BUFFER_OFFSET, period);
+            setRegister(1, FULL_BUFFER_OFFSET, period);
+            setRegister(0, LOW_BUFFER_OFFSET, 100 + i);
+            setRegister(1, LOW_BUFFER_OFFSET, 100 + i);
+            Encoder_Update();
+        }
+    };
+
+    // 1. Straight at 550 with actual ~556 (overspeed ~6 <= 45): keeps driving forward, no corner brake.
+    setSpeed(3600); // ~555.6
+    Control_SetTurningCenter(IMAGE_CENTER_X);
+    Control_SetRunState(1);
+    setRegister(0, LOW_BUFFER_OFFSET, 301);
+    setRegister(1, LOW_BUFFER_OFFSET, 301);
+    Control_Update5ms();
+    require(motor_left <= 0 && motor_right >= 0, "small straight overspeed <=45 does not reverse brake");
+
+    // 2. Sudden full-left turn while wheels are still ~556: target drops to ~257/403 -> both wheels overspeed > 45 -> reverse brake!
+    Control_SetTurningCenter(IMAGE_CENTER_X - 1000);
+    setRegister(0, LOW_BUFFER_OFFSET, 302);
+    setRegister(1, LOW_BUFFER_OFFSET, 302);
+    Control_Update5ms();
+    require(motor_left > 0 && motor_left <= 1500, "inner left wheel applies bounded reverse corner brake");
+    require(motor_right < 0 && motor_right >= -1500, "outer right wheel applies bounded reverse corner brake");
+    require(motor_left > -motor_right, "inner wheel brakes harder than outer wheel to assist turn-in");
+
+    // 3. Recovery once actual speed drops back near target (~360): smooth preloaded forward PWM, no stale huge spike.
+    setSpeed(5556); // ~360 (left target ~257 still overspeed >45 -> brakes; right target ~403 -> resumes forward smoothly)
+    setRegister(0, LOW_BUFFER_OFFSET, 303);
+    setRegister(1, LOW_BUFFER_OFFSET, 303);
+    Control_Update5ms();
+    require(motor_left > 0, "inner wheel still >45 over target keeps gentle brake");
+    require(motor_right >= 1500 && motor_right <= 4500, "outer wheel resumes near feedforward cruise PWM without spike");
+
+    // 3b. LOG_TEL can be toggled cleanly (even while running) and rejects invalid values.
+    ok("LOG_TEL,1");
+    ok("LOG_TEL,0");
+    require(command("LOG_TEL,2") == "ERR,LOG_TEL,BAD_ARG", "LOG_TEL rejects >1");
+    require(command("LOG_TEL,-1") == "ERR,LOG_TEL,BAD_ARG", "LOG_TEL rejects <0");
+    require(command("PRESET,580") == "ERR,PRESET,NOT_STOPPED", "PRESET rejected while running");
+
+    // 4. CORNER_BRAKE,0 disables corner braking completely.
+    Control_SetRunState(0);
+    // Verify all 5 coordinated speed presets (500, 550, 580, 610, 650) and rejection of invalid presets.
+    char summary[192] = {};
+    require(!Control_ApplySpeedPreset(400, summary, sizeof(summary)), "reject invalid preset 400");
+    require(!Control_ApplySpeedPreset(700, summary, sizeof(summary)), "reject invalid preset 700");
+    require(command("PRESET,520") == "ERR,PRESET,BAD_ARG", "PRESET command rejects unlisted speed");
+    for (int preset : {500, 550, 580, 610, 650}) {
+        require(Control_ApplySpeedPreset(preset, summary, sizeof(summary)), "apply valid preset");
+        require(std::string(summary).find(std::to_string(preset)) != std::string::npos, "summary includes speed");
+    }
+    // Check 650 preset full-right steer target with PID=1,0,0 (FF=0,0,0): 650 * (1-0.47) = 344.5 -> *1.20=413, *0.80=276
+    require(Control_ApplySpeedPreset(650, summary, sizeof(summary)), "apply 650 preset");
+    ok("SPEED_RAMP,0");
+    ok("MOTOR_FF,0,0,0");
+    ok("MOTOR_PID,1,0,0");
+    setWheels(0);
+    Control_SetTurningCenter(IMAGE_CENTER_X + 1000);
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-413, 276, "650 preset sets curve_slow=0.47 and diff=0.20");
+    Control_SetRunState(0);
+    // Verify per-gear PWM caps: 500 -> 6500, 550 -> 7200, 580 -> 7600, 610 -> 8000, 650 -> 8500
+    Control_SetTurningCenter(IMAGE_CENTER_X);
+    for (auto [preset, expected_cap] : std::initializer_list<std::pair<int, int>>{{500, 6500}, {550, 7200}, {580, 7600}, {610, 8000}, {650, 8500}}) {
+        require(Control_ApplySpeedPreset(preset, summary, sizeof(summary)), "apply preset for PWM cap check");
+        ok("SPEED_RAMP,0");
+        ok("MOTOR_PID,1000,0,0");
+        Control_SetRunState(1);
+        Control_Update5ms();
+        pwm(-expected_cap, expected_cap, "per-gear PWM cap enforced");
+        Control_SetRunState(0);
+    }
+    // Check 580 preset full-right steer target with PID=1,0,0 (FF=0,0,0): 580 * (1-0.46) = 313.2 -> *1.22=382, *0.78=244
+    require(Control_ApplySpeedPreset(580, summary, sizeof(summary)), "apply 580 preset");
+    ok("MOTOR_FF,0,0,0");
+    ok("MOTOR_PID,1,0,0");
+    setWheels(0);
+    Control_SetTurningCenter(IMAGE_CENTER_X + 1000);
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-382, 244, "580 preset sets curve_slow=0.46 and diff=0.22");
+    Control_SetRunState(0);
+    require(Control_ApplySpeedPreset(550, summary, sizeof(summary)), "restore 550 preset");
+    ok("MOTOR_PID,4,25,0");
+
+    // Verify Wave 1 2nd-order PD + servo deadband + small-steer speed deadband
+    Control_Init();
+    setWheels(0);
+    Control_SetTurningCenter(IMAGE_CENTER_X + 1); // |e|=1 -> output ~2.23 < deadband 4 -> pulse stays centered 1600
+    Control_Update5ms();
+    require(servo_pulse == SERVO_MID_VALUE, "servo deadband eliminates 1px straight jitter");
+    Control_SetTurningCenter(IMAGE_CENTER_X + 10); // |e|=10 -> soft 2nd-order PD (~25 pulse steady, <= 0.24 full steer)
+    for (int i = 0; i < 20; ++i) Control_Update5ms();
+    const int pulse_e10 = servo_pulse;
+    require(pulse_e10 < SERVO_MID_VALUE && (SERVO_MID_VALUE - pulse_e10) < 34, "2nd-order PD is calmer than linear 3.4 at |e|=10");
+    // Small steer (within 0.24 deadband) must NOT reduce base speed (curve_scale = 1.0)
+    ok("MOTOR_FF,0,0,0");
+    ok("MOTOR_PID,1,0,0");
+    ok("MOTOR_SPEED,100");
+    ok("MOTOR_DIFF,0");
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-100, 100, "small steer inside steer_deadband preserves 100% straight speed");
+    Control_SetRunState(0);
+    // Validate SERVO_PD2, SERVO_DEAD, STEER_DEAD commands
+    ok("SERVO_PD2,2.0,0.03,0.05");
+    ok("SERVO_DEAD,6");
+    ok("STEER_DEAD,0.25");
+    require(command("SERVO_PD2,25,0,0") == "ERR,SERVO_PD2,BAD_ARG", "SERVO_PD2 rejects kp1>20");
+    require(command("SERVO_DEAD,25") == "ERR,SERVO_DEAD,BAD_ARG", "SERVO_DEAD rejects >20");
+    require(command("STEER_DEAD,0.6") == "ERR,STEER_DEAD,BAD_ARG", "STEER_DEAD rejects >0.5");
+
+    // Verify Wave 2 far speed lookahead slowdown + asymmetric Speed_Ramp
+    Control_Init();
+    setWheels(0);
+    ok("MOTOR_FF,0,0,0");
+    ok("MOTOR_PID,1,0,0");
+    ok("MOTOR_SPEED,200");
+    ok("MOTOR_DIFF,0");
+    ok("CURVE_SLOW,0.40");
+    ok("SPEED_RAMP,10");
+    Control_SetTurningCenter(IMAGE_CENTER_X);
+    Control_SetFarCurveError(0.0f);
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-10, 10, "asymmetric speed ramp steps smoothly up by 10 on tick 1");
+    Control_Update5ms();
+    pwm(-20, 20, "asymmetric speed ramp steps up to 20 on tick 2");
+    Control_SetRunState(0);
+    ok("SPEED_RAMP,0");
+    Control_SetFarCurveError(56.0f); // >26px triggers proactive far-curve slowdown even while steering is straight
+    Control_SetRunState(1);
+    Control_Update5ms();
+    require(motor_right < 200 && motor_right > 100, "far speed lookahead slows straight speed before steering locks");
+    Control_SetFarCurveError(0.0f);
+    Control_SetRunState(0);
+    require(command("SPEED_RAMP,60") == "ERR,SPEED_RAMP,BAD_ARG", "SPEED_RAMP rejects >50");
+
+    Control_Init();
+    setWheels(0);
+    ok("CORNER_BRAKE,0");
+    setSpeed(4000); // ~500
+    Control_SetTurningCenter(IMAGE_CENTER_X - 1000);
+    Control_SetRunState(1);
+    setRegister(0, LOW_BUFFER_OFFSET, 304);
+    setRegister(1, LOW_BUFFER_OFFSET, 304);
+    Control_Update5ms();
+    require(motor_left <= 0 && motor_right >= 0, "with CORNER_BRAKE,0 closed wheel control never reverses");
+
+    // W4: Control_SetFinishApproach(true) caps desired_speed <= 320 and enables gentle corner_brake bleed
+    Control_Init();
+    setWheels(0);
+    ok("MOTOR_FF,0,0,0");
+    ok("MOTOR_PID,1,0,0");
+    ok("MOTOR_SPEED,650");
+    ok("MOTOR_DIFF,0");
+    Control_SetTurningCenter(IMAGE_CENTER_X);
+    Control_SetFinishApproach(true);
+    Control_SetRunState(1);
+    Control_Update5ms();
+    pwm(-320, 320, "finish approach caps target speed to <= 320");
+    Control_SetFinishApproach(false);
+    Control_Update5ms();
+    pwm(-650, 650, "clearing finish approach restores full target speed");
+    Control_SetRunState(0);
+
+    // 5. Low-speed guard (actual <= 60): never outputs reverse brake even if overspeed > 45.
+    Control_SetRunState(0);
+    ok("CORNER_BRAKE,1500");
+    ok("MOTOR_SPEED,5");
+    setSpeed(36363); // ~55 (<= 60, overspeed ~50 > 45)
+    Control_SetTurningCenter(IMAGE_CENTER_X);
+    Control_SetRunState(1);
+    setRegister(0, LOW_BUFFER_OFFSET, 305);
+    setRegister(1, LOW_BUFFER_OFFSET, 305);
+    Control_Update5ms();
+    pwm(0, 0, "low-speed guard cuts to 0 instead of reversing");
+    Control_SetRunState(0);
+}
+
 int main()
 {
     testEncoder();
     testEncoderFeedback();
     testPid();
     testCommandsAndControl();
+    testCornerOverspeedBrake();
     testStopGenerationAndConcurrency();
     for (int side = 0; side < 2; ++side) {
         fclose(directions[side]);

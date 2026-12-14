@@ -1,6 +1,7 @@
 #ifndef __LQ_NCNN_H__
 #define __LQ_NCNN_H__
 
+#include "allocator.h"
 #include "net.h"
 #include "mat.h"
 #include <opencv2/opencv.hpp>
@@ -31,6 +32,8 @@ private:
     int Argmax(const ncnn::Mat& logits);
     float SoftmaxConfidence(const ncnn::Mat& logits, int index);
 
+    ncnn::PoolAllocator m_blob_allocator;
+    ncnn::PoolAllocator m_workspace_allocator;
     ncnn::Net m_net;
     ncnn::Mat m_input;
     ncnn::Mat m_output;

@@ -69,6 +69,9 @@ LQ_NCNN::LQ_NCNN()
  QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ*/
 LQ_NCNN::~LQ_NCNN()
 {
+    m_net.clear();
+    m_blob_allocator.clear();
+    m_workspace_allocator.clear();
 }
 
 /*LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -117,10 +120,14 @@ void LQ_NCNN::SetModelPath(const char* param_path, const char* bin_path)
 bool LQ_NCNN::Init()
 {
     m_net.clear();
+    m_blob_allocator.clear();
+    m_workspace_allocator.clear();
     m_initialized = false;
 
     m_net.opt.use_vulkan_compute = false;
     m_net.opt.num_threads = 1;
+    m_net.opt.blob_allocator = &m_blob_allocator;
+    m_net.opt.workspace_allocator = &m_workspace_allocator;
 
     if (m_param_path.empty()) {
         printf("NCNN: 参数文件路径未设置\n");
@@ -230,11 +237,17 @@ std::string LQ_NCNN::Infer(const cv::Mat& bgr_image)
         return "";
     }
 
-    cv::Mat resized;
-    cv::resize(bgr_image, resized, cv::Size(m_input_width, m_input_height), 0, 0, cv::INTER_LANCZOS4);
-    m_input = ncnn::Mat::from_pixels(
-        resized.data, ncnn::Mat::PIXEL_BGR2RGB,
-        m_input_width, m_input_height);
+    if (bgr_image.cols == m_input_width && bgr_image.rows == m_input_height && bgr_image.isContinuous()) {
+        m_input = ncnn::Mat::from_pixels(
+            bgr_image.data, ncnn::Mat::PIXEL_BGR2RGB,
+            m_input_width, m_input_height);
+    } else {
+        cv::Mat resized;
+        cv::resize(bgr_image, resized, cv::Size(m_input_width, m_input_height), 0, 0, cv::INTER_LANCZOS4);
+        m_input = ncnn::Mat::from_pixels(
+            resized.data, ncnn::Mat::PIXEL_BGR2RGB,
+            m_input_width, m_input_height);
+    }
 
     m_input.substract_mean_normalize(m_mean_vals, m_norm_vals);
 
@@ -279,11 +292,17 @@ std::string LQ_NCNN::Infer(const cv::Mat& bgr_image, float& confidence)
         return "";
     }
 
-    cv::Mat resized;
-    cv::resize(bgr_image, resized, cv::Size(m_input_width, m_input_height), 0, 0, cv::INTER_LANCZOS4);
-    m_input = ncnn::Mat::from_pixels(
-        resized.data, ncnn::Mat::PIXEL_BGR2RGB,
-        m_input_width, m_input_height);
+    if (bgr_image.cols == m_input_width && bgr_image.rows == m_input_height && bgr_image.isContinuous()) {
+        m_input = ncnn::Mat::from_pixels(
+            bgr_image.data, ncnn::Mat::PIXEL_BGR2RGB,
+            m_input_width, m_input_height);
+    } else {
+        cv::Mat resized;
+        cv::resize(bgr_image, resized, cv::Size(m_input_width, m_input_height), 0, 0, cv::INTER_LANCZOS4);
+        m_input = ncnn::Mat::from_pixels(
+            resized.data, ncnn::Mat::PIXEL_BGR2RGB,
+            m_input_width, m_input_height);
+    }
 
     m_input.substract_mean_normalize(m_mean_vals, m_norm_vals);
 

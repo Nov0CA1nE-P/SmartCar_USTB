@@ -17,6 +17,7 @@ struct NcnnTaskConfig {
     std::string bin_path;
     std::string labels_path;
     std::string default_image_path;
+    std::string watch_dir;
     int input_width = 64;
     int input_height = 64;
     int beep_on_ms = 180;
@@ -44,7 +45,15 @@ bool NcnnTask_IsModelReady(void);
 bool NcnnTask_TriggerInfer(const char *image_path = nullptr);
 bool NcnnTask_TriggerBeep(int count);
 
-/** Strict text command handler for INFER_TEST and BEEP_TEST. */
-bool NcnnTask_HandleCommand(const char *text, char *reply, size_t reply_size);
+/** True while an urgent ring inference + beep sequence is queued or running. */
+bool NcnnTask_IsBusy(void);
+/** True if a matching (mtime, size) cached inference result exists for image_path. */
+bool NcnnTask_HasCachedResult(const char *image_path);
+
+/** Strict text command handler for INFER_TEST, BEEP_TEST, BEEP_PIN, and MODEL_SIZE. */
+bool NcnnTask_HandleCommand(const char *text,
+                            char *reply,
+                            size_t reply_size,
+                            bool vehicle_running = false);
 
 #endif /* APP_NCNN_TASK_H */

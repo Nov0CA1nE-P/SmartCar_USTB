@@ -12,6 +12,7 @@
 #include "ncnn_task.h"
 #include "periodic_timer.h"
 #include "servo_driver.h"
+#include "telemetry_ring.h"
 
 /**
  * @brief 初始化车端硬件、控制、通信、摄像头和周期中断。
@@ -20,7 +21,9 @@
  * @retval 0 初始化成功。
  * @retval -1 初始化失败。
  */
-int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<bool> *program_running)
+int systemInit(VehicleComm_CommandCallback command_callback,
+               const std::atomic<bool> *program_running,
+               bool enable_comm)
 {
     if(Motor_Init() != 0)
     {
@@ -41,16 +44,19 @@ int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<b
 
     Control_Init();
 
-    if(VehicleComm_Init(UPPER_COMPUTER_IP, UPPER_COMPUTER_PORT) != 0)
+    if(enable_comm)
     {
-        printf("VehicleComm_Init failed\n");
-        return -1;
-    }
+        if(VehicleComm_Init(UPPER_COMPUTER_IP, UPPER_COMPUTER_PORT) != 0)
+        {
+            printf("VehicleComm_Init failed\n");
+            return -1;
+        }
 
-    if(VehicleComm_Start(command_callback) != 0)
-    {
-        printf("VehicleComm_Start failed\n");
-        return -1;
+        if(VehicleComm_Start(command_callback) != 0)
+        {
+            printf("VehicleComm_Start failed\n");
+            return -1;
+        }
     }
 
     if(Beep_Init(BEEP_GPIO_PIN) != 0)
@@ -63,6 +69,7 @@ int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<b
     ncnn_cfg.bin_path = NCNN_DEFAULT_BIN_PATH;
     ncnn_cfg.labels_path = NCNN_DEFAULT_LABELS_PATH;
     ncnn_cfg.default_image_path = NCNN_DEFAULT_TEST_IMAGE_PATH;
+    ncnn_cfg.watch_dir = NCNN_MODEL_IMAGE_DIR;
     ncnn_cfg.input_width = NCNN_DEFAULT_INPUT_WIDTH;
     ncnn_cfg.input_height = NCNN_DEFAULT_INPUT_HEIGHT;
     ncnn_cfg.beep_on_ms = BEEP_ON_MS;
@@ -86,8 +93,12 @@ int systemInit(VehicleComm_CommandCallback command_callback, const std::atomic<b
         return -1;
     }
 
+    if (!Telemetry_Start()) {
+        fprintf(stderr, "Telemetry binary capture unavailable\n");
+    }
     if(PeriodicTimer_InitMs(CONTROL_PERIOD_MS, Control_Update5ms) != 0)
     {
+        Telemetry_Stop();
         printf("PeriodicTimer_InitMs failed\n");
         return -1;
     }

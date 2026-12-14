@@ -37,6 +37,16 @@ public:
     bool IsRunning() const { return (state_.load() & kRunning) != 0; }
     bool IsPending() const { return (state_.load() & kPending) != 0; }
 
+    uint32_t RunToken() const { return state_.load(); }
+    static bool IsRunningToken(uint32_t token) { return (token & kRunning) != 0; }
+
+    bool StopIfUnchanged(uint32_t token)
+    {
+        if (!IsRunningToken(token)) return false;
+        const uint32_t stopped = (token & ~kFlags) + 4u;
+        return state_.compare_exchange_strong(token, stopped);
+    }
+
     StartButtonEvent Update(int level, uint64_t now_ms)
     {
         const uint32_t observed = state_.load();

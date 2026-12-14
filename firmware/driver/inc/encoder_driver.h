@@ -3,8 +3,8 @@
 
 #include "encoder.h"
 
-constexpr int ENCODER_LEFT_DIR_SIGN_DEFAULT = -1;
-constexpr int ENCODER_RIGHT_DIR_SIGN_DEFAULT = 1;
+constexpr int ENCODER_LEFT_DIR_SIGN_DEFAULT = 1;
+constexpr int ENCODER_RIGHT_DIR_SIGN_DEFAULT = -1;
 constexpr unsigned int ENCODER_STALL_TIMEOUT_TICKS = 16;
 constexpr float ENCODER_MAX_ABS_SPEED = 2000.0f;
 constexpr float ENCODER_SPEED_FILTER_ALPHA = 0.35f;
@@ -29,6 +29,7 @@ int Encoder_DriverIsReady(void);
 /** Sampling, direction changes and getters belong to the 5ms control thread. */
 int Encoder_SetDirectionSigns(int left_sign, int right_sign);
 void Encoder_Update(void);
+void Encoder_UpdateDt(float dt_sec);
 void Encoder_ResetDistance(void);
 float Encoder_GetLeftDistance(void);
 float Encoder_GetRightDistance(void);

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-source_dir="${1:-$root/original/car-source}"
-output_dir="${2:-$root/tests/ncnn-task-results}"
+source_dir="${1:-$root/firmware}"
+output_dir="${2:-$root/build/tests/ncnn-task}"
 mkdir -p "$output_dir"
 compiler="${CXX:-g++}"
 "$compiler" -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fno-omit-frame-pointer \

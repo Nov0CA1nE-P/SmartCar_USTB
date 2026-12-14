@@ -4,5 +4,6 @@
 
 int Servo_Init(void);
 void Servo_SetPulse(unsigned int pulse);
+void Servo_Close(void);
 
 #endif /* DRIVER_SERVO_DRIVER_H */

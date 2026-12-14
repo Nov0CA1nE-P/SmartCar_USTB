@@ -25,6 +25,7 @@ int Camera_Init(void)
     g_camera.set(cv::CAP_PROP_FRAME_WIDTH, CAMERA_FRAME_WIDTH);
     g_camera.set(cv::CAP_PROP_FRAME_HEIGHT, CAMERA_FRAME_HEIGHT);
     g_camera.set(cv::CAP_PROP_FPS, CAMERA_FPS);
+    g_camera.set(cv::CAP_PROP_BUFFERSIZE, 1);
     return 0;
 }
 

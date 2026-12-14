@@ -6,16 +6,22 @@
 /**
  * @brief PWM 控制器对象。
  */
-typedef struct {
+typedef struct PwmController {
     char path[160];   /**< PWM sysfs 路径。 */
     int chip;         /**< pwmchip 编号。 */
     int number;       /**< pwm 通道编号。 */
     int period;       /**< 当前周期，单位 ns。 */
     int duty_cycle;   /**< 当前占空比，单位 ns。 */
+#ifdef __cplusplus
+    int duty_fd = -1;
+#else
+    int duty_fd;
+#endif
 } PwmController;
 
 
 int PwmController_Init(PwmController *pwm, int chip, int number);
+void PwmController_Close(PwmController *pwm);
 int PwmController_SetPeriod(PwmController *pwm, unsigned int period_ns);
 int PwmController_SetDutyCycle(PwmController *pwm, unsigned int duty_ns);
 int PwmController_SetPolarity(PwmController *pwm, const char *polarity);
