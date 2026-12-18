@@ -13,14 +13,14 @@ window.SHOWCASE_DATA = {
     githubRepo: "https://github.com/Nov0CA1nE-P/SmartCar_USTB",
     githubBranch: "main",
     defaultMacRoot: "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB",
-    defaultWinRoot: "E:/VibeCoding/projects/AICar"
+    defaultWinRoot: ""
   },
 
   evidenceLegend: [
     { key: "inSource", label: "源码存在", cls: "badge-slate", desc: "已在冠军版 P1C 源码中核实函数与行号" },
     { key: "enabled", label: "冠军版启用", cls: "badge-blue", desc: "P1C PRESET=650 实际执行路径启用" },
     { key: "offlineTested", label: "离线测试通过", cls: "badge-amber", desc: "注明测于 R6 分支还是 P1D 基线（非 P1C 独立测试目录）" },
-    { key: "vehicleVerified", label: "实车验证通过", cls: "badge-green", desc: "有实车日志、二进制遥测或赛场正式成绩支撑" }
+    { key: "vehicleVerified", label: "历史实车记录转述", cls: "badge-green", desc: "历史材料提及实车结果；原始日志/遥测未在当前共享副本，未能独立复核" }
   ],
 
   kpis: [
@@ -37,7 +37,7 @@ window.SHOWCASE_DATA = {
     {
       label: "实车计算架构",
       value: "~52 FPS + 200 Hz",
-      desc: "视觉主循环 52.36 FPS（Dec 8 实测）+ 5 ms 控制线程（有效跑圈 P99=5064 µs, max=5237 µs, drops=0）"
+      desc: "源码配置目标周期 5 ms；历史材料转录视觉帧率与周期统计，原始遥测未随共享仓库提供"
     },
     {
       label: "个人核心职责",
@@ -59,7 +59,7 @@ window.SHOWCASE_DATA = {
     verifiedPersonal: [
       "现场识别并反馈“正指令倒车 / 转向极性 / 小 S 弯外漂 / 首环停车偏远”等真实物理问题。",
       "主导“图传-转向-动力-按键”分层验收与硬件隔离方案（PWM 50000 vs 10000 隔离、左负右正符号边界、0xff 哨兵检验）。",
-      "基于 5 ms 遥测与 10 Hz 日志设计排查假设：通过 W2 第 52/54 行证实小 S 弯振荡源于上游视觉中心而非舵机 Kp 过激；定位 580 档受限于 5500 PWM 上限。",
+      "基于调试记录提出硬件方向、控制输出与视觉目标波动等竞争假设；W2 原始记录缺失，无法独立确认根因。",
       "制定赛前多版本梯度策略（R6 580 → R6 610 → P1C 650），在 AI 建议主力使用 R5 610 时拍板选用经过完整全圈回归的 P1C 650 夺冠。"
     ],
     aiRole: [
@@ -81,7 +81,7 @@ window.SHOWCASE_DATA = {
       title: "非线性 PD 方向控制与按帧滤波微分",
       tagline: "解决“小偏差不抖、大弯打得进”与 52 FPS / 200 Hz 异步采样下的微分尖峰问题",
       status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 650 启用；R6 image/elements/servo 离线测试与 Dec 8 实车验证通过（650 全圈 NoLine=0）",
+      statusNote: "P1C 源码路径已核查；R6 离线与 Dec 8 实车结果仅有历史材料转述，原始日志未随仓库提供。",
       problem: [
         "纯线性 P 在小偏差时调高会引起直道高频摆动，调低则入急弯转向力矩不足、容易外漂冲出赛道。",
         "视觉主循环约 52 FPS（每 ~19 ms 更新一次中心），而控制线程为 200 Hz（每 5 ms 执行一次）。若控制拍每 5 ms 直接对未更新的误差做差分，连续 3 拍 D=0、换帧那一拍突发尖峰。"
@@ -99,7 +99,7 @@ window.SHOWCASE_DATA = {
       ],
       implementationNotes: [
         "冠军版启用路径：P1C 所有预设均走非线性分支（servo_kp2=0.018, servo_deadband=4）。",
-        "源码保留但未启用：Pid_CalcPosition（control.cpp:488）仅在 servo_kp2<=0 && servo_deadband<=0 时进入；g_servo_pid.ki=0、integral_limit=0，积分项实际贡献恒为 0。",
+        "源码保留但未启用：servo_kp2 或死区为正时不走 Pid_CalcPosition 分支；各预设将 servo Ki 设为 0，因此没有积分贡献。",
         "R6 差异（非 P1C）：R6 在 650 二环制动时新增软化舵角限幅与 1400*dt 速率限制，P1C 无此逻辑。"
       ],
       demos: ["demo-nl-p", "demo-lpf"],
@@ -163,7 +163,7 @@ g_servo_pulse = SERVO_MID_VALUE - static_cast<int>(std::lround(output));`
       title: "前馈 + 抗饱和 PI 轮速闭环与电子差速",
       tagline: "解决高速提档掉速、PWM 饱和积分 windup 与弯道内外轮干涉",
       status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 650 启用（MAX_CLOSED_PWM=8500）；R6 p1-ff-pi（5 项）与 P1D p1-ff-pi（6 项）均离线通过",
+      statusNote: "P1C 650 配置上限为 8500，代码硬上限为 9000；R6/P1D 测试通过是历史材料所述，本轮未重跑。",
       problem: [
         "纯开环受电池掉压和地面摩擦影响大；早期纯增量/PI 在提速至 580 档（上限 5500）时加速 PWM 达 5369/5500 接近触顶且响应滞后。",
         "PWM 饱和期间若继续正向积分，超调后需要多拍吐光多余积分；而在超速入弯时若不撤销正向前馈，反而会在减速瞬间继续向前推车。"
@@ -176,7 +176,7 @@ g_servo_pulse = SERVO_MID_VALUE - static_cast<int>(std::lround(output));`
       formulas: [
         "u_ff_raw = 650 + 6.2 * r + 0.25 * clamp((r_k - r_{k-1}) / dt, -2000, +2000)   (r > 10)",
         "s_ff = clamp(1 - (overspeed - 8) / 28, 0, 1)   (overspeed = v - r > 8);   u_ff = u_ff_raw * s_ff",
-        "u_wheel = clamp(u_ff + 8.0 * e + 15.0 * I, 0, cap)   (cap=8500, |15*I|<=1500, e>45 积分分离)",
+        "u_wheel = clamp(u_ff + 8.0 * e + 15.0 * I, 0, cap)   (650档 cap=8500; MAX_CLOSED_PWM=9000 为代码硬上限)",
         "diff = clamp(0.20 * s, -0.30, +0.30);   target_L/R = clamp(v_des * (1 ± diff), 0, 700)"
       ],
       implementationNotes: [
@@ -234,14 +234,14 @@ int pwm_r = ComputeClosedWheelPwm(&g_motorR_pid, g_motorR_ff, config.motor_ff, t
         }
       ],
       evidence: [
-        "PRESET=650 参数核自 control.cpp:1277-1284：base=650, curve_slow_k=0.47, diff_k=0.20, corner_brake=2400, ring_brake=5000, closed_max_pwm=8500。",
+        "PRESET=650 参数核自 control.cpp:1277-1284：base=650, curve_slow_k=0.47, diff_k=0.20, corner_brake=2400, ring_brake=5000, 档位 closed_max_pwm=8500；control.h 的 MAX_CLOSED_PWM=9000 是额外硬上限。",
         "离线仿真单测：R6 tests/p1_ff_pi_tests.cpp（5/5 PASS，见 final-wsl.log）：0->610 上升时间 0.320s、超调 4.75%、稳态误差 2.51。",
         "局限性：u0/kv/ka 为经验标定前馈模型，电池压降或不同赛道摩擦变化仍依赖 PI 实时补偿；工程单位 650 未标定到真实 m/s。"
       ],
       qas: [
         {
           q: "为什么面试常手写增量式 PID，而 P1C 实车却改用前馈 + 位置式 PI？",
-          a: "标准增量式 PID（Control_UpdateTick 里其实根本没调用 Pid_CalcIncremental）在 650 档从低速拉起或出弯急加速时，纯靠误差累加建立 PWM 太慢。前馈直接给出 650 + 6.2r 的工作点，PI 只补摩擦和压降小误差，响应快且抗饱和逻辑更清晰。"
+          a: "不能由控制器形式推出增量式必然更慢。源码的增量式函数含有比例增量，目标阶跃会立即改变输出。P1C 实际运行调用链采用前馈加位置式 PI；现有共享材料不足以证明它相对增量式 PID 的单变量实车收益。"
         },
         {
           q: "大误差为什么冻结积分（积分分离）？",
@@ -261,7 +261,7 @@ int pwm_r = ComputeClosedWheelPwm(&g_motorR_pid, g_motorR_ff, config.motor_ff, t
       title: "实车日志分析与系统级故障定位",
       tagline: "用“现象 → 竞争假设 → 可证伪日志验证”破案，不靠盲猜调参数",
       status: { inSource: true, enabled: true, offlineTested: false, vehicleVerified: true },
-      statusNote: "全部数据直接核自本地归档实车日志与 200Hz 二进制遥测（Dec 7 W2 / Dec 8 P1C 650 / Oct 20 排查文档）",
+      statusNote: "页面转录了历史笔记中的数据；原始日志、遥测及录像未纳入共享仓库，当前无法独立复核。",
       problem: [
         "调车现场极易陷入“哪抖调哪、越调越乱”：看到车扭就减舵机 Kp，看到跑不快就硬拉目标速度，结果在真急弯出界或触顶饱和。",
         "10 Hz 串口文本打印会掩盖瞬态峰值、也无法对齐视觉像素帧与控制节拍；同时早期还遇到过正指令倒车和旧进程引发狂转。"
@@ -295,11 +295,11 @@ int pwm_r = ComputeClosedWheelPwm(&g_motorR_pid, g_motorR_ff, config.motor_ff, t
         {
           title: "案例 3（12/07）：W2 小 S 弯振荡破案（第 52 vs 54 行）",
           source: "docs/logs/w2-session2-610.log（本地归档）",
-          detail: "相邻仅 0.2 s 的两行日志：L52 center=112 (err +32), pulse=1509, ref=547/435, enc=598/509, pwm_cmd=+50/-227（反刹）→ L54 center=48 (err -32), pulse=1692, ref=433/545。证实视觉中心本身 0.2 s 甩了 64 px，不能盲降舵机 Kp，催生直线走廊。"
+          detail: "既有笔记转录了两处相隔约 0.2 s 的记录：center=112 与 center=48，伴随不同舵机脉宽和轮速目标。它显示观测目标变化明显，适合提出上游目标波动这一竞争假设；日志未随共享仓库提供，当前无法复核，也不足以单独证明根因或算法因果。"
         }
       ],
       telemetryTable: {
-        caption: "Dec 8 P1C 650 全圈实车遥测分层口径对照（来源：docs/logs/p1c-650-full-20261208/aicar_telemetry.bin，12.0 MB）",
+        caption: "历史材料转录的 Dec 8 P1C 650 统计；引用的二进制文件不在共享仓库，当前无法复算。exec_us 表示前一次控制回调耗时。",
         headers: ["统计口径 / 分母", "拍数", "drops", "period_us (mean / P99 / max)", "exec_us (mean / P99 / max)", "关键结论"],
         rows: [
           ["全文件（含待机与停机后）", "75,038", "0", "5000.77 / 5059 / 26754", "51.04 / 123 / 225", "max 26754 µs 发生在 tick=297 未发车态"],
@@ -352,16 +352,16 @@ FIELDS = (
       code: "04",
       category: "primary",
       title: "小 S 弯可行域直线走廊与远近前瞻速度规划",
-      tagline: "不盯扭曲的逐行中线，而用 25 斜率多行净空交集判断能否安全直穿",
-      status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 650 核心创新；Dec 8 实车 403 驱动帧验证；R6 13 组实车录像回放零误报通过",
+      tagline: "在图像像素约束内搜索可行直线，减少小 S 弯逐行中线摆动",
+      status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: false },
+      statusNote: "P1C 主链调用已从源码核查；历史实车计数和 R6 回放结果缺少原始记录，当前无法独立复核。",
       problem: [
         "连续小 S 弯道总宽度足够车体直线斜穿，但逐行左右边界中点随 S 弯左右摆动，直接追中线会导致反复打舵与频繁触发弯道减速/反刹。",
         "如果强行把中线做低通平滑或直接拉直，又会在遇到前方真急弯时把弯吃掉导致冲出赛道。"
       ],
       principle: [
         "可行域直线走廊：取第 6~76 行观测边界，近段（<=50 行）扣 max(5, 0.16*est_w) 余量，远段（51~76 行）扣 max(3, 0.11*est_w) 余量；要求近段 >=26 行、远段 >=14 行且非十字/障碍/斑马/靶环路段。",
-        "25 组候选斜率区间求交：对 b ∈ [-0.48, +0.48]（步长 0.04），反解直线 x(r) = a + b*(r - 40) 在每一行允许通过的截距区间 [lo, hi] 并取交集。要求可达性 x_near ∈ [25, 135]、a_pick ∈ [45, 115]、半宽净空 clr >= 2.0 px，连续 2 帧成立才激活（遇到真急弯交集为空立即 1 帧退出）。",
+        "25 组候选斜率区间求交：对 b ∈ [-0.48, +0.48]（步长 0.04），反解每行允许的截距区间并取交集。满足可达范围及至少 2 px 图像净空、连续 2 帧可行才接管；单帧条件不满足即退回普通加权中心。像素余量不是车体物理净空保证。",
         "远近前瞻与控制解耦：走廊激活时用平滑截距 a_out 替代 turning_center_f、视觉端清零 far_curve_error，控制端豁免近端弯减和弯道反刹（仍保留差速保护）；非走廊时，近端打角 |steer|>0.20 与远端弯道偏差 far_err>26 px（52~76 行）取较大值驱动 curve_scale = clamp(1 - 0.47*q, 0.35, 1)，纯远端提示只收油不反刹。"
       ],
       formulas: [
@@ -407,14 +407,14 @@ for(int bi = -12; bi <= 12; ++bi)
         }
       ],
       evidence: [
-        "Dec 8 P1C 650 实车走廊单帧日志（tick 25867, fid 6714）：raw_center=103.59 → out_center=83.635, min_clr=7.475 px, slope=-0.48, pulse=1600, ref=650/650。",
-        "Dec 8 全圈走廊拒接统计（4,565 驱动拍）：Ok=1,549, HardOutside=1,211（真弯安全退出）, FarCountLow=1,028, NotPlainRoad=514, Confirming=126, ClearanceLow=85, NoLine=0。",
+        "既有记录转录的 Dec 8 走廊单帧数字：raw_center=103.59 → out_center=83.635；原始遥测未纳入共享仓库，本轮不能独立复核。",
+        "既有笔记记录了 Dec 8 走廊状态计数；原始遥测未纳入共享仓库，当前无法独立复算。HardOutside 表示几何可行性或可达范围检查未通过，不等同于识别真急弯或证明车辆安全。",
         "局限性：依赖 51~76 行远端边界观测（需 far_cnt>=14）；若远端全丢或大反光遮挡会立即退出走廊退回普通加权中心。"
       ],
       qas: [
         {
           q: "为什么直线走廊敢把斜穿角度放开到 ±0.48，又怎么保证不把真急弯吞掉？",
-          a: "因为小 S 弯经常斜向贯通视野，固定零斜率会把可直穿路段判死；通过 25 个斜率搜索最大净空直线并在近段扣 16%、远段扣 11% 车体余量，同时强制要求 far_cnt>=14（第 51~76 行远端必须看清门框）、clr>=2 px 且连续 2 帧可行才接入。一旦前方出现真急弯，区间交集立刻为空，1 帧内瞬时退出恢复正常过弯。"
+          a: "固定零斜率会漏掉斜向可行解，所以源码枚举 25 个候选，并检查行数、像素余量和可达范围。连续 2 帧可行才接管，任一帧条件失败就退回普通加权中心。这只是算法状态切换，不构成急弯识别或车辆安全保证；真实车体足迹未用 IPM/几何模型标定。"
         },
         {
           q: "直线走廊接管时，为什么不把差速也一并关掉？",
@@ -428,17 +428,17 @@ for(int bi = -12; bi <= 12; ++bi)
       code: "05",
       category: "primary",
       title: "200Hz 软实时控制与三缓冲 / 环形队列并发架构",
-      tagline: "视觉 ~52 FPS 与控制 200 Hz 异步解耦，读端零互斥锁、写端串行保护",
+      tagline: "视觉更新与控制定时线程解耦，控制读路径不取互斥锁",
       status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 全架构核心；R6 p0-rt / button ASan+TSan 通过；Dec 8 实车 200Hz 周期 P99=5064 µs",
+      statusNote: "源码结构已核查；R6 测试和实车周期数据为历史记录转述，本轮未重跑且原始遥测不可用。",
       problem: [
         "OpenCV 读图+搜线耗时 ~19 ms（~52 FPS）且受光照、元素复杂度波动，如果把控制和 PWM 输出放在主循环里，控制周期将严重抖动导致轮速闭环失稳。",
         "多变量直接裸读会出现“一半新帧中心 + 一半旧帧走廊标志”的数据撕裂；串口打印或写盘若放在 5 ms 控制线程里则会阻塞控制节拍。"
       ],
       principle: [
         "双循环 + 尽力而为软实时调度：Pit_timer::timerLoop（zf_driver_pit.cpp:67-117）尝试设置 PR_SET_TIMERSLACK=1、SCHED_FIFO(60) 与 mlockall(MCL_CURRENT|MCL_FUTURE)，用 clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME) 绝对时间唤醒，超限不突发追赶而是跳拍对准，并用实际 period_us 限幅 [1ms, 50ms] 传入 dt。",
-        "LatestSnapshot<T> 三缓冲（latest_snapshot.h）：维护 3 块槽位 slots_[3] 与原子 middle_（低 2 位索引 + bit2 kDirty），Publish 与 Read 使用 memory_order_acq_rel / acquire 原子交换槽位。5 ms 控制端 100% 无锁读取，写端多写者（主循环与 Web 指令）由外部互斥锁串行化。",
-        "TelemetryRing SPSC 无锁环形队列（telemetry_ring.h）：2048 槽（约 10.24 s 缓冲），head_/tail_/drops_ 按 64 B 缓存行对齐防伪共享。5 ms 控制拍非阻塞 Push 160 B 定长结构体，低优先级消费线程每 100 ms 批量落盘。"
+        "LatestSnapshot<T> 三缓冲：控制读路径使用原子索引交接且不取互斥锁；发布方由调用侧互斥锁串行化。",
+        "TelemetryRing 是 2048 槽 SPSC 队列；在单生产者/单消费者约束下以原子索引传递 160 B 记录。head/tail 计数器分别对齐，不能据此声称整个队列消除了伪共享。"
       ],
       formulas: [
         "LatestSnapshot<T>::Publish: slots_[back_] = v;  back_ = middle_.exchange(back_ | kDirty, acq_rel) & 3",
@@ -446,7 +446,7 @@ for(int bi = -12; bi <= 12; ++bi)
         "StartButtonController: state_ = (generation << 2) | kPending(2) | kRunning(1), 单个 32 位原子 CAS 实现发车倒计时与 STOP 优先级仲裁"
       ],
       implementationNotes: [
-        "严格术语边界①：SCHED_FIFO(60) 与 mlockall 返回值被 (void) 忽略，且控制拍内有同步文件/sysfs I/O，属于标准用户态 Linux 的尽力而为软实时（best-effort soft-RT），绝非硬实时保证。",
+        "严格术语边界：SCHED_FIFO 与 mlockall 调用结果未检查，控制路径也存在同步 I/O；这些是尽力配置，不能断言运行时一定生效或具备硬实时保证。",
         "严格术语边界②：LatestSnapshot 读端无锁、TelemetryRing SPSC 无锁，但视觉写端用 g_vision_writer_mutex、配置写端用 g_mailbox_mutex、运行态切换用 g_run_mutex，属于局部无锁设计而非全系统绝对无锁。",
         "跨局隔离：g_run_generation 在每次 START/STOP/按键启动/编码器故障时递增，抓图前采样并在元素状态机复核，彻底防止上一局残留元素跨局误触发。"
       ],
@@ -519,7 +519,7 @@ public:
         }
       ],
       evidence: [
-        "Dec 8 P1C 650 实车遥测：有效跑圈 4,971 拍（24.85s）period_us mean=4999.50, P99=5064, max=5237 µs; exec_us mean=57.44, P99=139, max=225 µs; drops=0。",
+        "历史材料转录的 Dec 8 P1C 650 统计：有效跑圈 4,971 拍及对应周期/耗时分位数；原始遥测未纳入共享仓库，本轮无法独立复算。exec_us 记录前一回调。",
         "离线并发/实时性验证：R6 tests/final-wsl.log 中 p0-rt（6 PASS, 100 拍 drops=0）与 button（ASan/UBSan + TSan 双 PASS）。",
         "局限性：5 ms 拍内直接同步调用 sysfs write/lseek 写电机/舵机，遇到内核或闪存高负载时仍存在毫秒级内核阻塞风险。"
       ],
@@ -530,7 +530,7 @@ public:
         },
         {
           q: "为什么 LatestSnapshot 用三缓冲而不是双缓冲或读写锁？",
-          a: "读写锁会让 5 ms 控制线程在视觉写数据时短暂等待甚至发生优先级反转；双缓冲无法保证读写端各占一块独立内存同时无冲突交换；三缓冲通过 middle_ 原子交换保证读端永远无锁拿到完整一致的最近快照，写端永远不阻塞。"
+          a: "LatestSnapshot 用原子索引交换槽位，控制读路径不取互斥锁；写方仍由调用侧互斥锁串行，因此不能说整个发布路径永远不阻塞。"
         },
         {
           q: "如果在 2 秒发车倒计时期间用户点 STOP 或拔掉按键怎么仲裁？",
@@ -546,7 +546,7 @@ public:
       title: "主动电制动、低速释压与编码器故障保护",
       tagline: "靶环/终点快速停稳不滑出奖励区，同时防止低速反拖倒车与传感器失灵失控",
       status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 650 启用；Dec 8 实车双环稳停+终点停机验证通过；与 P1D/R6 制动分支清晰区分",
+      statusNote: "P1C 制动调用链可从源码核查；历史双环/终点实车结果缺少原始遥测，当前无法独立复核。",
       problem: [
         "650 档高速冲到靶环或终点时若仅靠滑行（PWM=0）停不进 1 米奖励区；但若持续输出满额反转制动力矩，轮子抱死停转后车模会直接开始高速倒车。",
         "如果编码器硬件断线或 GPIO 读取异常，闭环反馈会突然变 0 或乱跳，控制器会误以为车没动而输出满 PWM 狂飙。"
@@ -626,7 +626,7 @@ if (channel.filter_initialized) sample.speed_f += (1.0f - ENCODER_SPEED_FILTER_A
         }
       ],
       evidence: [
-        "Dec 8 P1C 650 实车遥测：双环均正常完成制动与恢复（Ring 1 tick 23652..23854, 1.015s；Ring 2 tick 26505..26707, 1.015s），未触发 180 拍超时。",
+        "历史材料转录的 Dec 8 双环制动计数和驻留时间；遥测未纳入共享仓库，本轮不能复核。",
         "Oct 20 断电验证：Motor_Stop 输出占空比精确归中至 25000 ns（周期 50000 ns）。",
         "局限性：无实测前轴距环心厘米数记录，低速释压后的余速滑行距离受场地摩擦影响。"
       ],
@@ -728,15 +728,15 @@ for (int y = 0; y < rh; ++y) {
       code: "S2",
       category: "supplemental",
       title: "补充：NCNN 异步推理、预推理缓存与蜂鸣播报",
-      tagline: "低优先级单线程推理隔离 CPU 抢占，利用元信息缓存实现环停后 0.1 ms 查表",
-      status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "P1C 启用；Dec 8 实车两次环停均 cache=1 耗时 0.1 ms；R6 p1-ncnn-cache 3/3 PASS",
+      tagline: "后台单线程推理与文件元信息缓存；实车耗时需原始记录复核",
+      status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: false },
+      statusNote: "P1C 源码包含缓存路径；共享仓库不含实车推理耗时日志，离线缓存测试不能替代实车耗时验证。",
       problem: [
-        "在龙芯 2K0300 上跑一次 64×64 NCNN 分类约需 185~200 ms（12/04 实测），若在控制线程或等完全停稳后再同步推理，既会卡死 5 ms 周期又会延长驻留耗时。",
+        "历史材料提到过龙芯上的 NCNN 分类耗时，但原始测量记录未纳入共享仓库，当前无法复核具体数值。",
         "若不限制 NCNN 线程数，OpenMP 默认多线程会与 52 FPS 视觉和 200 Hz 控制抢 CPU。"
       ],
       principle: [
-        "低优先级与线程隔离：g_worker 与 g_watcher 设为 nice +10 与 SCHED_IDLE，LQ_NCNN 强制 num_threads=1 关闭 Vulkan，防止多线程上下文争抢。",
+        "工作线程会尝试设置 nice +10 与 SCHED_IDLE（调用结果未检查）；LQ_NCNN 配置单线程并关闭 Vulkan。",
         "WatchLoop 预推理 + 双队列优先级：启动时扫描并借助 Linux inotify（IN_CLOSE_WRITE | IN_MOVED_TO）监听 /home/root/model_image_receive/model_image_*.jpg，在发车前或巡航空闲期后台预推理。环停到来时主线程立即把紧急任务推入 g_jobs（优先于 g_preinfer_jobs 出队）。",
         "文件元数据缓存：以 FileStatKey{mtime_sec, mtime_nsec, file_size} 搭配 g_cache_generation 为键，推理前后复核文件属性一致后写入 g_infer_cache，匹配后直接读取类别并按 武器 1 / 物资 2 / 交通工具 3 声蜂鸣播报（每声 180 ms 响 + 150 ms 停）。"
       ],
@@ -795,7 +795,7 @@ const bool ok = cache_hit ? true : (infer_fn
       title: "补充：LoongArch 交叉编译、版本边界与固化部署体系",
       tagline: "三端环境分工、CMake 交叉编译、三端 SHA256 一致性检验及 P1C / R6 / P1D 清晰界限",
       status: { inSource: true, enabled: true, offlineTested: true, vehicleVerified: true },
-      statusNote: "p1c-vm-build-20261208.log 26 个编译单元全绿通过，三端 SHA256 完全一致",
+      statusNote: "构建日志与跨设备哈希记录是历史材料转述，当前共享副本不含日志原件，本轮未重新交叉编译或比对板端。",
       problem: [
         "Windows 宿主机与 x86 Ubuntu VM 都无法直接执行龙芯 LoongArch64 机器码；而实验期同时存在 W 系列、P1C、R6、P1D 多个分支，极易误传或误讲混功能。"
       ],
@@ -909,10 +909,10 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       file: "firmware/app/src/control.cpp",
       line: 1241,
       endLine: 1286,
-      func: "ApplyConfigCommandLocked (PRESET=650)",
+      func: "Control_HandleRawCommand (PRESET)",
       keyword: "g_mailbox.closed_max_pwm = 8500.0f",
       trackedOnGitHub: true,
-      showWhat: "500~650 五档完整参数表与最终夺冠 650 档位（PWM 上限 8500、弯刹 2400、环刹 5000）。",
+      showWhat: "500~650 五档配置；区分档位 PWM 限值 8500、代码硬上限 9000、弯刹 2400 与环刹 5000。",
       firstSentence: "“这里是校赛冠军版 650 档的全部真实调参落地值，和启动日志打印的四舍五入摘要不同，精确控制逻辑直接读这组参数。”"
     },
     {
@@ -924,8 +924,8 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       func: "calcTurningCenter",
       keyword: "g_straight_corridor_hold",
       trackedOnGitHub: true,
-      showWhat: "6~76 行车体余量内缩、[-0.48, +0.48] 25 组斜率交集求解、最小净空 >=2 px 与真急弯 1 帧退避。",
-      firstSentence: "“面对 W2 日志证实的小 S 弯上游视觉摆动，我们没有盲目降 Kp，而是在 25 个斜率上对安全区间求交集，只对确认可安全直穿的路段接管直线中心。”"
+      showWhat: "6~76 行像素边界余量与 25 组斜率求交；不满足条件时回退到普通中心，不代表物理净空或安全保证。",
+      firstSentence: "“走廊方案枚举 25 个像素斜率候选，检查边界约束与可达范围后接管中心；历史 W2 日志未随共享仓库提供，不能据此单独证明问题根因。”"
     },
     {
       order: 6,
@@ -936,8 +936,8 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       func: "LatestSnapshot<T>::Publish / Read",
       keyword: "middle_.exchange(back_ | kDirty",
       trackedOnGitHub: true,
-      showWhat: "仅 30 行实现 200 Hz 读端完全无锁、整包发布防数据撕裂的三缓冲结构。",
-      firstSentence: "“这是视觉线程与 5 ms 控制线程之间的无锁边界，通过 middle_ 的 dirty bit 原子交换保证控制拍随时无阻塞拿到整包一致快照。”"
+      showWhat: "控制读路径不取互斥锁；发布方由调用侧互斥锁串行，原子索引交接完整快照。",
+      firstSentence: "“控制读路径不取互斥锁，通过原子索引交换获取一致快照；写方仍由调用侧互斥锁串行。”"
     },
     {
       order: 7,
@@ -948,8 +948,8 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       func: "ConfigureRealtimeThread / timerLoop",
       keyword: "PR_SET_TIMERSLACK",
       trackedOnGitHub: true,
-      showWhat: "SCHED_FIFO 60、mlockall、TIMER_ABSTIME 绝对休眠及超限跳拍不突发机制。",
-      firstSentence: "“我们在标准 Linux 上用 TIMER_ABSTIME 和尽力而为 SCHED_FIFO/mlockall 压低控制节拍抖动，实测运行期 P99 周期为 5064 µs。”"
+      showWhat: "尝试设置 SCHED_FIFO 60 与 mlockall，使用 TIMER_ABSTIME 并跳过过期节拍；设置是否生效未核验。",
+      firstSentence: "“定时线程尝试配置调度策略和锁页，并用绝对时间等待；我会把它称为软实时尽力配置，运行时是否生效需要系统证据。”"
     },
     {
       order: 8,
@@ -965,15 +965,15 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
     },
     {
       order: 9,
-      title: "200 Hz 无锁 SPSC 遥测环形队列",
+      title: "SPSC 遥测环形队列",
       file: "firmware/app/inc/telemetry_ring.h",
       line: 65,
       endLine: 108,
       func: "TelemetryRing::Push / Pop",
       keyword: "kCapacity = 2048",
       trackedOnGitHub: true,
-      showWhat: "160 B 定长结构体、64 B 缓存行隔离、200 Hz 零阻塞写盘与溢出计数。",
-      firstSentence: "“为了拿到全圈 200 Hz 真值而不拖慢控制周期，我们把 160 字节遥测通过缓存行对齐的 SPSC 环形队列异步刷到文件。”"
+      showWhat: "160 B 定长记录与有界 SPSC 缓冲；exec_us 表示前一次回调耗时。",
+      firstSentence: "“控制回调把定长记录推入 SPSC 队列，后台线程负责落盘；记录里的执行耗时属于前一次回调。”"
     },
     {
       order: 10,
@@ -996,8 +996,8 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       func: "ExecuteJob / WorkerLoop",
       keyword: "StatFileKey",
       trackedOnGitHub: true,
-      showWhat: "inotify 预推理队列与 (mtime, size) 缓存查表，使环停现场读取结果降至 0.1 ms。",
-      firstSentence: "“推理线程以 SCHED_IDLE 低优先级运行且锁定单线程，发车前后台预推理并校验 mtime 和文件大小，环停时直接跳过重复计算。”"
+      showWhat: "inotify 预推理队列与 (mtime, size) 缓存；低优先级设置结果未核验。",
+      firstSentence: "“后台线程可预推理并用文件元数据做缓存键；紧急任务只在任务边界优先，不能抢占正在运行的推理。”"
     }
   ],
 
@@ -1019,7 +1019,7 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
         { view: "overview", time: "0:00–0:30", focus: "首页总览：成果 26.733、三端 SHA256 与双循环数据流" },
         { view: "m1", time: "0:30–1:10", focus: "模块 1 + 演示 1A：非线性 PD 曲线与按 center_seq 帧门控微分" },
         { view: "m2", time: "1:10–1:55", focus: "模块 2 + 演示 2A/2C：前馈+抗饱和 PI 与电子差速算例" },
-        { view: "m3", time: "1:55–2:35", focus: "模块 3 + 模块 4 演示：用 W2 52/54 行证明小 S 弯上游摆动，展示 25 斜率直线走廊交互" },
+        { view: "m3", time: "1:55–2:35", focus: "模块 3 + 模块 4：把历史 W2 记录作为待复核线索，展示 25 斜率几何教学演示" },
         { view: "m5", time: "2:35–3:00", focus: "模块 5/6 一句话收尾 + 赛前弃用实验线选用稳态 P1C 650 夺冠" }
       ]
     },

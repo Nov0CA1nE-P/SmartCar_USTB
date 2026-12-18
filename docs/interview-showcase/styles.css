@@ -142,6 +142,35 @@ code {
   border: 1px solid var(--border);
 }
 
+.mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.mode-switch .pill-btn.active {
+  background: var(--text);
+  color: #fff;
+  box-shadow: none;
+}
+
+.study-only {
+  display: none !important;
+}
+
+body[data-mode="study"] .study-only {
+  display: block !important;
+}
+
+body[data-mode="study"] .study-only.grid-2,
+body[data-mode="study"] .study-only.grid-3 {
+  display: grid !important;
+}
+
 .route-label {
   font-size: 11px;
   color: var(--text-soft);
@@ -927,6 +956,14 @@ th {
 }
 
 @media (max-width: 960px) {
+  .route-pills .route-label,
+  .route-pills .pill-btn[data-route="8m"] {
+    display: none;
+  }
+  .mode-switch .pill-btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
   .mobile-only {
     display: inline-flex;
   }

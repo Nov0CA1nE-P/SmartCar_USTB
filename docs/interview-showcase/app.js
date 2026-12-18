@@ -6,6 +6,7 @@
   let state = {
     view: "overview",
     route: null,
+    mode: "showcase",
     suppOpen: false,
     wsRoot: loadWsRoot()
   };
@@ -87,7 +88,7 @@
     if (input) input.value = state.wsRoot;
     if (tag) {
       if (state.wsRoot === D.meta.defaultMacRoot) tag.textContent = "macOS";
-      else if (state.wsRoot.toLowerCase() === D.meta.defaultWinRoot.toLowerCase()) tag.textContent = "Windows";
+      else if (D.meta.defaultWinRoot && state.wsRoot.toLowerCase() === D.meta.defaultWinRoot.toLowerCase()) tag.textContent = "Windows";
       else tag.textContent = "自定义";
     }
   }
@@ -285,10 +286,10 @@
             ${D.contributionBoundary.aiRole.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
           </ul>
         </div>
-        <div class="card" style="margin-bottom:0;">
+        <div class="card study-only" style="margin-bottom:0;">
           <h2 class="section-title">版本边界与四态证据图例</h2>
           <div class="callout callout-amber" style="margin-top:0;">
-            <strong>版本防混提醒：</strong>校赛冠军为 <code>P1C PRESET=650</code>（<code>tools/official-upper/p1c-source/</code>）。仓库 README 指向的 <code>R6</code>（<code>p1c-ring6-source/</code>）与默认测试指向的 <code>P1D</code>（<code>original/car-source/</code>）均为后期实验分支。
+            <strong>版本说明：</strong>本共享仓库的 <code>firmware/</code> 对应归档 P1C；R6/P1D 历史实验源码和其原始日志未纳入当前仓库。
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
             ${D.evidenceLegend.map((e) => `
@@ -303,7 +304,8 @@
   function renderModule(m) {
     const casesHtml = m.realCases ? `
       <div class="card">
-        <h2 class="section-title">真实实车故障排查案例 <span class="badge badge-green">实车实测</span></h2>
+        <h2 class="section-title">调试案例 <span class="badge badge-amber">原始记录未随仓库提供</span></h2>
+        <p style="margin:0 0 8px;color:#92400e;font-size:12px;">以下数据是历史材料转录，不是本轮独立复算结果；避免把时间相关性说成单一根因。</p>
         <div class="grid-3" style="margin-bottom:0;">
           ${m.realCases.map((c) => `
             <div style="border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;background:#f8fafc;">
@@ -337,11 +339,11 @@
       <div class="page-header">
         <div class="page-kicker">
           <span class="badge badge-blue">模块 ${m.code}</span>
-          ${renderStatusBadges(m.status)}
+          <span class="study-only">${renderStatusBadges(m.status)}</span>
         </div>
         <h1 class="page-title">${escapeHtml(m.title)}</h1>
         <p class="page-subtitle">${escapeHtml(m.tagline)}</p>
-        <div style="font-size:12px;color:#475569;margin-top:6px;"><strong>状态说明：</strong>${escapeHtml(m.statusNote)}</div>
+        <div class="study-only" style="font-size:12px;color:#475569;margin-top:6px;"><strong>证据口径：</strong>${escapeHtml(m.statusNote)}</div>
       </div>
 
       <div class="grid-2">
@@ -359,7 +361,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card study-only">
         <h2 class="section-title">3. 核心公式与版本启用细节</h2>
         <div class="formula-box">${m.formulas.map((f) => `<div>${escapeHtml(f)}</div>`).join("")}</div>
         <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;">
@@ -376,14 +378,14 @@
         ${m.codeRefs.map(renderCodeRef).join("")}
       </div>
 
-      <div class="card">
+      <div class="card study-only">
         <h2 class="section-title">5. 实测验证证据与局限性</h2>
         <ul style="margin:0;padding-left:18px;">
           ${m.evidence.map((e) => `<li style="margin-bottom:5px;">${escapeHtml(e)}</li>`).join("")}
         </ul>
       </div>
 
-      <div class="card">
+      <div class="card study-only">
         <h2 class="section-title">6. 面试官高频追问（点击展开参考回答）</h2>
         ${m.qas.map((qa, i) => `
           <div class="qa-item">
@@ -454,7 +456,7 @@
 
   function renderRoutesView() {
     return `
-      <div class="page-header">
+      <div class="page-header study-only">
         <div class="page-kicker">
           <span class="badge badge-blue">面试表达路线</span>
           <span class="badge badge-red">证据缺失与规则诚实边界</span>
@@ -463,7 +465,7 @@
         <p class="page-subtitle">建议面试先用“3 分钟核心路线”建立全局印象，再视学长学姐追问进入“5–8 分钟技术深入”。</p>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-3 study-only">
         ${D.routes.map((r) => `
           <div class="card" style="margin-bottom:0;">
             <h2 class="section-title">
@@ -483,7 +485,7 @@
         `).join("")}
       </div>
 
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2 study-only" style="margin-top:16px;">
         <div class="card" style="margin-bottom:0;">
           <h2 class="section-title">缺失证据与待核对清单 <span class="badge badge-red">严禁虚构</span></h2>
           <ul style="margin:0 0 10px;padding-left:18px;font-size:12.5px;">
@@ -536,6 +538,12 @@
   }
 
   function render() {
+    document.body.dataset.mode = state.mode;
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      const active = btn.getAttribute("data-mode") === state.mode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
     renderNav();
     renderRouteBanner();
     const container = document.getElementById("view-container");
@@ -556,6 +564,13 @@
   }
 
   function initGlobalEvents() {
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.getAttribute("data-mode");
+        render();
+      });
+    });
+
     document.getElementById("supp-toggle").addEventListener("click", () => {
       state.suppOpen = !state.suppOpen;
       renderNav();

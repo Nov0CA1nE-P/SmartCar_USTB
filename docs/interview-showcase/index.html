@@ -24,6 +24,10 @@
         <button class="pill-btn" data-route="3m" type="button">3 分钟核心</button>
         <button class="pill-btn" data-route="8m" type="button">5–8 分钟深入</button>
       </div>
+      <div class="mode-switch" role="group" aria-label="页面模式">
+        <button class="pill-btn active" data-mode="showcase" type="button">面试展示</button>
+        <button class="pill-btn" data-mode="study" type="button">个人复习</button>
+      </div>
 
       <div class="ws-control">
         <button id="ws-toggle-btn" class="btn btn-subtle" type="button" title="配置 VS Code 本地仓库根目录">
@@ -35,7 +39,6 @@
           <div class="popover-title">本地仓库路径（用于 <code>vscode://</code> 跳转与 <code>code -g</code>）</div>
           <div class="ws-presets">
             <button type="button" class="btn btn-xs" data-ws="/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB" data-tag="macOS">macOS (MacBook Air)</button>
-            <button type="button" class="btn btn-xs" data-ws="E:/VibeCoding/projects/AICar" data-tag="Windows">Windows (当前仓库)</button>
           </div>
           <label class="ws-input-label" for="ws-root-input">自定义根目录：</label>
           <div class="ws-input-row">
@@ -64,7 +67,7 @@
       </div>
 
       <div class="nav-section">
-        <button id="supp-toggle" class="nav-collapse-btn" type="button" aria-expanded="false">
+        <button id="supp-toggle" class="nav-collapse-btn study-only" type="button" aria-expanded="false">
           <span>补充技术模块（3 项）</span>
           <span id="supp-arrow">▸</span>
         </button>
@@ -77,7 +80,7 @@
           <span class="nav-code">IDE</span>
           <span class="nav-text">VS Code 源码导航 (11)</span>
         </button>
-        <button class="nav-item" data-view="routes" type="button">
+        <button class="nav-item study-only" data-view="routes" type="button">
           <span class="nav-code">QA</span>
           <span class="nav-text">展示路线与证据边界</span>
         </button>
@@ -91,6 +94,7 @@
         <div class="sidebar-links">
           <a href="README.md" target="_blank" rel="noopener">面试讲解手册 (MD)</a>
           <a href="vscode-source-guide.md" target="_blank" rel="noopener">VS Code 导航 (MD)</a>
+          <a class="study-only" href="independent-review.md" target="_blank" rel="noopener">独立审查与 Windows 数据补充清单</a>
         </div>
       </div>
     </aside>

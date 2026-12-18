@@ -236,7 +236,8 @@ window.SHOWCASE_DEMOS = (function () {
           <label>Kp: <input id="ff-kp" type="range" min="2" max="16" step="0.5" value="8" /> <span id="ff-kp-v">8.0</span></label>
           <label>Ki: <input id="ff-ki" type="range" min="0" max="30" step="1" value="15" /> <span id="ff-ki-v">15</span></label>
           <label><input id="ff-on" type="checkbox" checked /> 启用前馈 (650+6.2r)</label>
-          <label><input id="ff-aw" type="checkbox" checked /> 启用抗饱和+积分分离</label>
+          <label><input id="ff-fade" type="checkbox" checked /> 启用超速前馈淡出</label>
+          <label><input id="ff-aw" type="checkbox" checked /> 启用抗饱和与积分分离</label>
         </div>
         <canvas id="ff-canvas" class="demo-canvas" width="900" height="250"></canvas>
         <div id="ff-readout" class="demo-readout"></div>
@@ -247,6 +248,7 @@ window.SHOWCASE_DEMOS = (function () {
     const kpEl = container.querySelector("#ff-kp");
     const kiEl = container.querySelector("#ff-ki");
     const ffOnEl = container.querySelector("#ff-on");
+    const fadeEl = container.querySelector("#ff-fade");
     const awOnEl = container.querySelector("#ff-aw");
     const canvas = container.querySelector("#ff-canvas");
     const readout = container.querySelector("#ff-readout");
@@ -275,7 +277,7 @@ window.SHOWCASE_DEMOS = (function () {
         let uff = 0;
         if (ffOn && r > 10) {
           const rawFf = 650 + 6.2 * r + 0.25 * dtarget;
-          const scale = (awOn && overspeed > 8) ? clamp(1 - (overspeed - 8) / 28, 0, 1) : 1;
+          const scale = (fadeEl.checked && overspeed > 8) ? clamp(1 - (overspeed - 8) / 28, 0, 1) : 1;
           uff = rawFf > 0 ? rawFf * scale : rawFf;
         }
         const p = kp * err;
@@ -346,7 +348,7 @@ window.SHOWCASE_DEMOS = (function () {
       readout.textContent = `90% 上升时间 ≈ ${riseMs} ms | 超调量 = ${overshoot.toFixed(1)}% (峰值 ${maxV.toFixed(1)}) | 饱和拍数 = ${satTicks} 拍 | 末拍稳态误差 = ${(target - vs[N - 1]).toFixed(2)}`;
     }
 
-    [targetEl, kpEl, kiEl, ffOnEl, awOnEl].forEach((el) => el.addEventListener("input", draw));
+    [targetEl, kpEl, kiEl, ffOnEl, fadeEl, awOnEl].forEach((el) => el.addEventListener("input", draw));
     draw();
   }
 
@@ -554,15 +556,15 @@ window.SHOWCASE_DEMOS = (function () {
     container.innerHTML = wrapDemoCard(
       "demo-corridor",
       "演示 4：小 S 弯 25 斜率可行域直线走廊几何交互",
-      "直接在合成赛道边界上运行与 image.cpp:3024-3058 完全一致的 25 斜率截距区间求交算法",
-      "采用与实车完全相同的逻辑行范围 (row 6..76)、安全余量 (近16% / 远11%)、斜率 b∈[-0.48,+0.48] 及 clr>=2.0 准则；赛道像素边界为教学合成输入。",
+      "合成边界上的几何教学演示，复现候选直线区间求交的核心计算",
+      "它使用合成赛道输入，省略生产代码的场景门控、边界有效性检查、滞回评分及两帧接管状态；不是实车控制器的实时副本。",
       `
         <div class="demo-controls">
           <label>场景选择:
             <select id="cor-scene">
               <option value="scurve" selected>小 S 弯（可安全斜穿）</option>
               <option value="offset">偏心微弯（中心偏移拉回）</option>
-              <option value="sharp">前方真急弯（交集为空立即退出）</option>
+              <option value="sharp">可行域不足的合成场景</option>
             </select>
           </label>
           <label>S 弯摆幅 (px): <input id="cor-amp" type="range" min="4" max="38" step="1" value="18" /> <span id="cor-amp-v">18</span></label>
@@ -728,10 +730,10 @@ window.SHOWCASE_DEMOS = (function () {
         }
       });
 
-      if (solved.best) {
-        readout.textContent = `走廊激活 (需连续2帧) | 原加权中心=${rawCenter.toFixed(2)} -> 走廊接管输出=${solved.best.aPick.toFixed(2)} | 最优斜率 b=${solved.best.b.toFixed(2)} | 最大半宽净空 clr=${solved.best.clr.toFixed(2)} px | 远端弯提示清零`;
+      if (shown && shown.safeOk) {
+        readout.textContent = `${autoSlope ? "自动候选" : "手动斜率候选"}满足演示约束 | 原加权中心=${rawCenter.toFixed(2)} -> 候选截距=${shown.aPick.toFixed(2)} | b=${shown.b.toFixed(2)} | 半宽净空=${shown.clr.toFixed(2)} px。生产算法另有状态门控；本图不代表实车安全结果。`;
       } else {
-        readout.textContent = `走廊交集为空或净空 <2.0 px -> 立即退出走廊！交还普通加权中心=${rawCenter.toFixed(2)}，保证前方急弯正常减速转向。`;
+        readout.textContent = `${autoSlope ? "合成输入" : "所选斜率"}未满足演示约束 -> 普通加权中心=${rawCenter.toFixed(2)}。此几何结果不代表急弯识别或实车安全保证。`;
       }
     }
 

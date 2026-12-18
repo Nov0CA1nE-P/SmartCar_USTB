@@ -2,7 +2,7 @@
 
 > **使用方式**：全部代码定位均指向校赛冠军固化版 **`P1C 650`**（`firmware/`）及启动脚本 `race_p1c.sh`。  
 > - **MacBook Air 展示命令**：先在终端切到 `/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB`（或直接在展示网页里一键复制完整 `code -g` 命令）。  
-> - **Windows 本机命令**：把前缀换成 `E:/VibeCoding/projects/AICar`。  
+> - **Windows 本机命令**：先克隆共享仓库，再把根目录改成该克隆的实际路径。原始 AICar 工程与共享仓库的目录映射未在本机核实，不应直接套用原工程路径。
 > - 若后续局部微调导致行号偏移，直接用每项给出的**唯一搜索关键词**在 VS Code 中 `Cmd+F / Ctrl+F` 秒级定位。
 
 ---
@@ -18,7 +18,6 @@
 - **打开后第一句话**：“为了解决 52 FPS 视觉与 200 Hz 控制拍不同步导致的微分尖峰，我们只在快照帧号 `center_seq` 变化时才按累计真实帧间隔更新 D 项并做低通滤波，同时用 `Kp2*e*|e|` 兼顾直道不抖与急弯打得进。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/control.cpp:480"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/control.cpp:480"`
 
 ---
 
@@ -31,7 +30,6 @@
 - **打开后第一句话**：“650 档高速下我们没有调用上面保留的 `Pid_CalcIncremental`，而是用前馈直接算出基础占空比，再用带四层抗积分饱和和超速前馈淡出的位置式 PI 补偿电压跌落与摩擦变化。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/control.cpp:612"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/control.cpp:612"`
 
 ---
 
@@ -44,20 +42,18 @@
 - **打开后第一句话**：“这段负责把舵角、直线走廊、远端前瞻和左右电子差速串起来，特别之处在于把‘远端瞥见弯道只柔和收油’和‘真正大打角才开启弯刹’彻底解耦。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/control.cpp:654"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/control.cpp:654"`
 
 ---
 
 ### 4. 冠军版 `650` 档精确调参落地表
 - **文件路径**：`firmware/app/src/control.cpp`（[GitHub 第 1241–1286 行](https://github.com/Nov0CA1nE-P/SmartCar_USTB/blob/main/firmware/app/src/control.cpp#L1241-L1286)）
 - **准确行号**：`1241–1286`（核心跳转锚点：`1277`）
-- **函数名**：`ApplyConfigCommandLocked`（`Command::Preset`）
+- **函数名**：`Control_HandleRawCommand`（`Command::Preset` 分支）
 - **唯一搜索关键词**：`case 650:`（注：代码为 `else` 分支对应 `650`，搜索 `g_mailbox.closed_max_pwm = 8500.0f` 最准确）
-- **值得展示的代码**：`500/550/580/610/650` 五档参数对照，清楚展示 `650` 档：`base=650`、`curve_slow_k=0.47`、`diff_k=0.20`、`corner_brake=2400`、`ring_brake=5000`、`closed_max_pwm=8500`，以及通用 `Kp=1.85, Kp2=0.018, Kd=0.032`、`FF=650/6.2/0.25`。
+- **值得展示的代码**：`500/550/580/610/650` 五档参数对照。650 档的 `closed_max_pwm=8500` 是预设配置值；`control.h` 的 `MAX_CLOSED_PWM=9000` 是计算时另行应用的代码硬上限。弯刹 `2400`、环停制动 `5000` 是不同输出支路，不能混称驱动上限。
 - **打开后第一句话**：“这里是校赛夺冠版 `650` 档的全部真实参数表——和开机日志四舍五入打印的 `1.9/0.03` 不同，运行期严格按这里 `1.85 / 0.032 / 8500` 执行。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/control.cpp:1277"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/control.cpp:1277"`
 
 ---
 
@@ -66,11 +62,10 @@
 - **准确行号**：`2939–3109`（核心跳转锚点：`3024`）
 - **函数名**：`calcTurningCenter`
 - **唯一搜索关键词**：`g_straight_corridor_hold`
-- **值得展示的代码**：`row 6..76` 近 `16%`/远 `11%` 余量内缩（`2981–2999`）、`bi=-12..12`（`25` 组斜率 `[-0.48, +0.48]`）反解截距区间求交（`3024–3066`）、连续 `2` 帧激活与平滑接管（`3077–3093`）、真急弯交集为空 `1` 帧瞬时退避（`3067–3072`）。
-- **打开后第一句话**：“针对 W2 日志证实的小 S 弯上游视觉中心左右摆问题，我们在这里枚举 25 组斜率对安全余量后的可行区间求交集，只对确认能直线斜穿的路段接管中心。”
+- **值得展示的代码**：`row 6..76` 近 `16%`/远 `11%` 像素余量、`bi=-12..12`（25 组斜率）反解截距区间求交、连续 2 帧接管和单帧条件失败回退到普通加权中心。约束检查不等同于真急弯识别或车辆安全保证。
+- **打开后第一句话**：“这里枚举 25 个像素斜率候选并检查可行区间；W2 日志原件不在共享仓库，我不会把历史转录当作根因证明。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/image.cpp:3024"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/image.cpp:3024"`
 
 ---
 
@@ -80,10 +75,9 @@
 - **函数名**：`LatestSnapshot<T>::Publish` / `LatestSnapshot<T>::Read`
 - **唯一搜索关键词**：`middle_.exchange(back_ | kDirty`
 - **值得展示的代码**：编译期 `is_trivially_copyable` 与 `is_always_lock_free` 静态断言、以及仅 12 行实现读端零互斥锁交换完整快照的逻辑（同时说明写端需外部互斥串行）。
-- **打开后第一句话**：“视觉线程和控制线程频率不同，我们用这个 30 行的三缓冲模板保证 `5 ms` 控制拍读端 100% 无锁拿到整包一致的中心与走廊标志，绝不会读到一半新帧配一半旧帧。”
+- **打开后第一句话**：“控制线程读取视觉快照时不取互斥锁，通过三缓冲槽位和原子索引交换拿到一致快照；发布写方由调用侧互斥锁串行。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/inc/latest_snapshot.h:19"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/inc/latest_snapshot.h:19"`
 
 ---
 
@@ -96,7 +90,6 @@
 - **打开后第一句话**：“这里是 `200 Hz` 控制循环的真实定时器线程，配置了 `TIMER_ABSTIME` 和尽力而为的 `SCHED_FIFO/mlockall`——不过我们很清楚它运行在标准 Linux 且有同步 I/O，属于低抖动软实时而不是硬实时。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/ZF/zf_driver/zf_driver_pit.cpp:67"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/ZF/zf_driver/zf_driver_pit.cpp:67"`
 
 ---
 
@@ -109,7 +102,6 @@
 - **打开后第一句话**：“每 5 毫秒的主控制拍最后都在这里收口：重点是靶环和终点共用的电制动，一旦单轮降到 15 以下当拍立刻撤掉反刹防止车模倒转，并且写 PWM 前后都会复核运行代币。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/control.cpp:880"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/control.cpp:880"`
 
 ---
 
@@ -122,7 +114,6 @@
 - **打开后第一句话**：“为了拿到全圈 200 Hz 数据又不影响控制节拍，我们在 5 ms 线程里只做无锁 `Push` 到这个缓存行对齐的 SPSC 队列，由低优先级线程每 100 ms 批量落盘。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/inc/telemetry_ring.h:72"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/inc/telemetry_ring.h:72"`
 
 ---
 
@@ -135,7 +126,6 @@
 - **打开后第一句话**：“编码器驱动特意把‘停车没脉冲的合法停滞’和‘传感器断线或 GPIO 读错的无效故障’拆开处理，避免发车静止或刹停时误触发故障急停。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/driver/src/encoder_driver.cpp:68"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/driver/src/encoder_driver.cpp:68"`
 
 ---
 
@@ -145,10 +135,9 @@
 - **函数名**：`ExecuteJob` / `WorkerLoop`
 - **唯一搜索关键词**：`StatFileKey`（`ExecuteJob` 缓存命中） / `g_preinfer_jobs`（`WorkerLoop` 双队列）
 - **值得展示的代码**：`StatFileKey(mtime, size)` 预推理缓存命中直接跳过 `RunDefaultInfer`、推理前后双重 `stat` 一致性检验防半截图片、以及 `g_jobs` 优先于 `g_preinfer_jobs` 出队（但单线程不抢占进行中推理）。
-- **打开后第一句话**：“NCNN 推理线程绑在 `SCHED_IDLE` 且强制单线程，发车前后台通过 `inotify` 预推理并用修改时间与文件大小做缓存键，环停现场命中后能把读取耗时压到 0.1 ms。”
+- **打开后第一句话**：“后台线程可用 `inotify` 预推理，并用修改时间与文件大小做缓存键；`SCHED_IDLE` 设置结果与历史实车耗时尚未复核。”
 - **快捷定位命令**：
   - macOS: `code -g "/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB/firmware/app/src/ncnn_task.cpp:247"`
-  - Windows: `code -g "E:/VibeCoding/projects/AICar/firmware/app/src/ncnn_task.cpp:247"`
 
 ---
 
