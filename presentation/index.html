@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A10 · SmartCar championship engineering story</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="deck-shell">
+    <header class="deck-topbar">
+      <button class="brand" id="homeBtn" type="button"><span class="brand-mark">A10</span><span>SmartCar / field notes</span></button>
+      <div class="top-meta"><span>P1C · 650</span><span class="slash">/</span><span>USTB · 雁过观碑</span></div>
+      <div class="top-actions"><button id="studyBtn" class="text-btn" type="button">打开复习手册</button><button id="fullscreenBtn" class="icon-btn" type="button" aria-label="全屏">⛶</button></div>
+    </header>
+    <main id="stage" class="stage" tabindex="0"></main>
+    <footer class="deck-footer"><div class="progress-track"><span id="progressBar"></span></div><div class="footer-left"><span id="slideCount">01 / 08</span><span id="slideTitle">作品与证据</span></div><div class="footer-right"><span>← → 翻页</span><span class="key-hint">F 全屏 · H 首页 · ? 帮助</span></div></footer>
+  </div>
+  <div id="help" class="help hidden"><div class="help-panel"><button id="closeHelp" class="close-btn">×</button><p class="eyebrow">现场控制</p><h2>掌握节奏</h2><ul><li>← / → 前后翻页</li><li>1 / 2 / 3 直达三个故事</li><li>F 切换全屏，H 回到首页</li><li>每页的“展开”只打开一层深入内容</li></ul></div></div>
+  <script src="app.js"></script>
+</body>
+</html>

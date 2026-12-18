@@ -507,6 +507,7 @@
   }
 
   function setView(viewId) {
+    if (viewId === "routes" && state.mode !== "study") state.mode = "study";
     state.view = viewId;
     render();
     document.getElementById("main-content").scrollTop = 0;

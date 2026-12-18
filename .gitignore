@@ -5,6 +5,8 @@
 /firmware/project
 /tests/results/
 /tests/button-results/
+build-p1c*.csv
+build-p1c*.json
 *.o
 *.out
 *.log

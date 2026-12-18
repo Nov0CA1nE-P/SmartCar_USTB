@@ -290,7 +290,7 @@ int pwm_r = ComputeClosedWheelPwm(&g_motorR_pid, g_motorR_ff, config.motor_ff, t
         {
           title: "案例 2（12/04）：550 提档到 580 反而更慢的饱和瓶颈",
           source: "docs/决赛提速优化规划-2026-12-04.md（本地归档）",
-          detail: "550 档实跑 25.33~25.84 s，提至 580 档跑出 25.92 s 并未变快。核对当时加速 PWM 已达 5369 / 5500（接近 5500 上限触顶），后续 W0 放开电容上限至 6000/7000（650 档三圈跑出 18.80→17.69→16.77 s 净时），P1C 进一步升至 8500 并上 FF+PI。"
+          detail: "550 档实跑 25.33~25.84 s，提至 580 档跑出 25.92 s 并未变快。核对当时加速 PWM 已达 5369 / 5500（接近 5500 上限触顶），后续 W0 提高 PWM 输出上限至 6000/7000（650 档三圈跑出 18.80→17.69→16.77 s 净时），P1C 进一步升至 8500 并上 FF+PI。"
         },
         {
           title: "案例 3（12/07）：W2 小 S 弯振荡破案（第 52 vs 54 行）",
@@ -1008,7 +1008,7 @@ printf 'Built only: %s\nNo upload or execution was performed.\n' "$root/build/fi
       goal: "30 秒建立成果与平台印象，30 秒用首页数据流讲清架构与个人定位。",
       steps: [
         { view: "overview", time: "0:00–0:30", focus: "成果与角色：A10 26.733 校赛第一 · P1C 650 固化版 · LS2K0300 运动控制/集成/排障担当" },
-        { view: "overview", time: "0:30–1:00", focus: "点击首页数据流 SVG：摄像头 52 FPS → 25 斜率走廊 → 三缓冲快照 → 非线性 PD + FF+PI → 200Hz 闭环与制动" }
+        { view: "overview", time: "0:30–1:00", focus: "继续首页数据流 SVG：摄像头 52 FPS → 25 斜率走廊 → 三缓冲快照 → 非线性 PD + FF+PI → 200Hz 闭环与制动" }
       ]
     },
     {
