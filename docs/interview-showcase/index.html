@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCar_USTB · P1C 650 校赛冠军作品技术展示台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn mobile-only" type="button" aria-label="切换导航">☰</button>
+      <div class="brand">
+        <span class="brand-badge">P1C · 650 冠军版</span>
+        <strong class="brand-title">SmartCar_USTB 实车工程展示台</strong>
+      </div>
+      <span class="topbar-meta hide-narrow">A10 突然的陀螺 · LS2K0300 / C++17 / OpenCV 4.12 / NCNN</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="route-pills" role="group" aria-label="面试展示路线">
+        <span class="route-label">路线</span>
+        <button class="pill-btn" data-route="60s" type="button">60 秒速览</button>
+        <button class="pill-btn" data-route="3m" type="button">3 分钟核心</button>
+        <button class="pill-btn" data-route="8m" type="button">5–8 分钟深入</button>
+      </div>
+
+      <div class="ws-control">
+        <button id="ws-toggle-btn" class="btn btn-subtle" type="button" title="配置 VS Code 本地仓库根目录">
+          <span class="dot-green"></span>
+          <span>VS Code 根目录</span>
+          <span id="ws-preset-tag" class="mono-tag">macOS</span>
+        </button>
+        <div id="ws-popover" class="popover hidden" role="dialog" aria-label="配置 VS Code 本地仓库根目录">
+          <div class="popover-title">本地仓库路径（用于 <code>vscode://</code> 跳转与 <code>code -g</code>）</div>
+          <div class="ws-presets">
+            <button type="button" class="btn btn-xs" data-ws="/Users/novocaine/Documents/Competitions/Active/SmartCar_USTB" data-tag="macOS">macOS (MacBook Air)</button>
+            <button type="button" class="btn btn-xs" data-ws="E:/VibeCoding/projects/AICar" data-tag="Windows">Windows (当前仓库)</button>
+          </div>
+          <label class="ws-input-label" for="ws-root-input">自定义根目录：</label>
+          <div class="ws-input-row">
+            <input id="ws-root-input" type="text" spellcheck="false" />
+            <button id="ws-save-btn" class="btn btn-primary btn-xs" type="button">应用</button>
+          </div>
+          <div class="popover-hint">macOS 如未注册 <code>vscode://</code> 协议，可直接使用每个代码块旁的“复制 code -g”在终端定位。</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="nav-section">
+        <div class="nav-heading">项目总览</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-code">00</span>
+          <span class="nav-text">30 秒速览与系统链路</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-heading">核心展示模块（面试主打）</div>
+        <div id="nav-primary"></div>
+      </div>
+
+      <div class="nav-section">
+        <button id="supp-toggle" class="nav-collapse-btn" type="button" aria-expanded="false">
+          <span>补充技术模块（3 项）</span>
+          <span id="supp-arrow">▸</span>
+        </button>
+        <div id="nav-supplemental" class="nav-collapsed"></div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-heading">现场工具与文档</div>
+        <button class="nav-item" data-view="vscode" type="button">
+          <span class="nav-code">IDE</span>
+          <span class="nav-text">VS Code 源码导航 (11)</span>
+        </button>
+        <button class="nav-item" data-view="routes" type="button">
+          <span class="nav-code">QA</span>
+          <span class="nav-text">展示路线与证据边界</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sha-box">
+          <div class="sha-label">P1C 固化指纹 SHA256</div>
+          <code class="sha-val" title="aeb7f4ac4c38226621bda1a52c2cc7ed3af4d61240431c011ab8b68f19160d75">aeb7f4ac...160d75</code>
+        </div>
+        <div class="sidebar-links">
+          <a href="README.md" target="_blank" rel="noopener">面试讲解手册 (MD)</a>
+          <a href="vscode-source-guide.md" target="_blank" rel="noopener">VS Code 导航 (MD)</a>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div id="route-banner" class="route-banner hidden"></div>
+      <div id="view-container"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="demos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
